@@ -1,0 +1,14 @@
+tatli_puding
+tatli_kadayif
+tatli_baklava
+yardimci_yemek_pilav
+yardimci_yemek_makarna
+yardimci_yemek_bulgur
+ana_yemek_fasulye
+ana_yemek_et_doner
+ana_yemek_bezelye
+ana_yemek_diger
+tatli_diger
+yardimci_yemek_diger
+yan_urun_diger
+corba_diger

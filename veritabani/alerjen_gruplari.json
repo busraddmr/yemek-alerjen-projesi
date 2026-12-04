@@ -1,0 +1,62 @@
+{
+  "_aciklama": "Türk Gıda Kodeksi Gıda Etiketleme ve Tüketicileri Bilgilendirme Yönetmeliği, Ek-1'deki 14 alerjen grubu. Bu liste sabittir, değiştirilmez.",
+  "_kaynak": "Resmî Gazete: 26.01.2017, Sayı 29960 (mükerrer)",
+  "gruplar": {
+    "gluten": {
+      "ad": "Glüten içeren tahıllar",
+      "aciklama": "Buğday, çavdar, arpa, yulaf ve bunların melez türleri ile ürünleri"
+    },
+    "kabuklu": {
+      "ad": "Kabuklu deniz hayvanları",
+      "aciklama": "Karides, yengeç, ıstakoz vb. ve ürünleri"
+    },
+    "yumurta": {
+      "ad": "Yumurta",
+      "aciklama": "Yumurta ve ürünleri"
+    },
+    "balik": {
+      "ad": "Balık",
+      "aciklama": "Balık ve ürünleri"
+    },
+    "yer_fistigi": {
+      "ad": "Yer fıstığı",
+      "aciklama": "Yer fıstığı ve ürünleri"
+    },
+    "soya": {
+      "ad": "Soya",
+      "aciklama": "Soya fasulyesi ve ürünleri"
+    },
+    "sut": {
+      "ad": "Süt",
+      "aciklama": "Süt ve süt ürünleri (laktoz dahil)"
+    },
+    "sert_kabuklu_yemis": {
+      "ad": "Sert kabuklu yemişler",
+      "aciklama": "Badem, fındık, ceviz, kaju, antep fıstığı, çam fıstığı vb. ve ürünleri"
+    },
+    "kereviz": {
+      "ad": "Kereviz",
+      "aciklama": "Kereviz ve ürünleri"
+    },
+    "hardal": {
+      "ad": "Hardal",
+      "aciklama": "Hardal ve ürünleri"
+    },
+    "susam": {
+      "ad": "Susam",
+      "aciklama": "Susam tohumu ve ürünleri"
+    },
+    "sulfit": {
+      "ad": "Kükürt dioksit ve sülfitler",
+      "aciklama": "10 mg/kg veya 10 mg/L üzeri konsantrasyondaki kükürt dioksit ve sülfitler"
+    },
+    "acibakla": {
+      "ad": "Acı bakla (lupen)",
+      "aciklama": "Acı bakla ve ürünleri"
+    },
+    "yumusakca": {
+      "ad": "Yumuşakçalar",
+      "aciklama": "Midye, salyangoz, kalamar vb. ve ürünleri"
+    }
+  }
+}

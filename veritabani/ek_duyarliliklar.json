@@ -1,0 +1,26 @@
+{
+  "_aciklama": "TGK Ek-1'in 14 ZORUNLU alerjeni DIŞINDA kalan, bilimsel olarak bilinen ama yasal bildirimi zorunlu OLMAYAN duyarlılıklar. Bunlar 'alerjen' olarak değil, BİLGİLENDİRME olarak sunulur. Kaynak: WHO/IUIS Allergen Nomenclature (allergen.org) gibi bilimsel veritabanları.",
+  "_uyari": "Bu liste alerjen motorunu (TGK 14) DEĞİŞTİRMEZ. Ayrı bir bilgilendirme katmanıdır; çıktıda 'alerjen' değil 'bilgi' olarak gösterilir.",
+  "gruplar": {
+    "baklagil": {
+      "ad": "Baklagil duyarlılığı",
+      "aciklama": "Fasulye, bezelye, nohut, mercimek gibi baklagiller vicilin (7S) ve legumin (11S) depo proteinleri içerir (ortak fasulyede başlıca phaseolin). Bu proteinler ısıya nispeten dayanıklıdır; pişmiş baklagil de duyarlı kişilerde reaksiyon yapabilir. TGK Ek-1'in 14 zorunlu grubunda DEĞİLDİR (baklagillerden yalnızca yer fıstığı, soya, acı bakla düzenlenmiştir).",
+      "kaynak": "WHO/IUIS Allergen Nomenclature (allergen.org); baklagil depo proteinleri (vicilin/legumin ailesi)"
+    },
+    "sigir_eti": {
+      "ad": "Sığır eti (kırmızı et) duyarlılığı",
+      "aciklama": "Sığır (dana) eti bazı kişilerde duyarlılık/alerji yapabilir (ör. alfa-gal sendromu / memeli eti alerjisi). TGK Ek-1'in 14 zorunlu grubunda DEĞİLDİR; ancak Japonya'nın genişletilmiş alerjen listesinde 'önerilen' kalemler arasında sığır eti yer alır.",
+      "kaynak": "Japonya Tüketici İşleri Ajansı genişletilmiş alerjen listesi (önerilen kalemler, sığır eti dahil); alfa-gal/memeli eti alerjisi literatürü"
+    }
+  },
+  "eslestirme": {
+    "taze fasulye": ["baklagil"],
+    "kuru fasulye": ["baklagil"],
+    "bezelye": ["baklagil"],
+    "nohut": ["baklagil"],
+    "mercimek": ["baklagil"],
+    "barbunya": ["baklagil"],
+    "dana eti": ["sigir_eti"],
+    "kıyma": ["sigir_eti"]
+  }
+}

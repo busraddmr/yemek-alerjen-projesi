@@ -1,0 +1,22 @@
+name: yemek_alerjen
+description: Yemek Tanıma ve Olası Alerjen Tespiti — mobil istemci
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  image_picker: ^1.1.2   # kamera / galeri
+  http: ^1.2.2           # sunucuya fotoğraf gönderme
+  shared_preferences: ^2.3.2  # sunucu IP'sini telefonda saklama
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

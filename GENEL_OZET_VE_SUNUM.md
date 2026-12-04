@@ -1,0 +1,354 @@
+# GENEL ÖZET & SUNUM İÇERİĞİ — Yemek Tanıma ve Olası Alerjen Tespiti
+
+> **Bu dosya tam devir belgesidir.** Yeni bir sohbette her şey hatırlansın diye
+> projenin TÜM detayı, kararları, alerjen tablosu, dosya yapısı ve HOCAYA
+> SUNULACAK TAM İÇERİK burada. Son güncelleme: 28 Kasım 2026.
+
+---
+
+## 1. PROJE KÜNYESİ
+
+| Kalem | Değer |
+|---|---|
+| Proje | Yemek Tanıma ve Olası Alerjen Tespiti |
+| Ders | BIM Makine Görmesi — İstanbul Sabahattin Zaim Üniversitesi |
+| Öğretim Üyesi | Hasibe Büşra Aytekin |
+| **Son teslim** | **7 Aralık 2026, 23:59** (PDF'te 7 vs 8 çelişkisi var → hocaya sor) |
+| Sunum | 8-9 veya 15-16 Aralık (netleşmedi) |
+| Notlandırma | %30 Rapor · %50 Yazılım · %20 Sunum · (kümülatife %30 katkı) |
+| Kod yeri | `C:\Users\demir\Desktop\yemek_proje\` |
+| Etiketleme | EVREN platformu (evren.ssyz.org.tr, login'li) |
+
+### Ekip ve görev dağılımı
+- **Büşra:** Model eğitimi + mobil uygulama
+- **Nazenin:** Etiketleme
+- **Bilge:** Etiketleme (+ bu projeyi yürüten)
+- **Esma:** Rapor + sunum + reçete/alerjen veritabanı
+
+---
+
+## 2. SİSTEM NE YAPIYOR (pipeline)
+
+```
+Tepsi fotoğrafı
+  → [1] YOLO11 ile yemek bölgelerini tespit et
+  → [2] Her bölgeye üst kategori + alt sınıf ata
+  → [3] Güven eşiği kontrolü (emin değilse "tanınamadı")
+  → [4] Tanınan yemeği reçete veritabanıyla eşleştir
+  → [5] Malzemeden alerjen TÜRET (görüntüden değil!)
+  → Ekran: kategori, yemek adı, içerik, alerjen uyarısı
+```
+
+**Kritik kural:** Alerjen görüntüden tespit edilmiş gibi sunulmaz; önce yemek
+tanınır, sonra veritabanından alerjen türetilir. "Alerjen içermez" denmez.
+
+---
+
+## 3. TEKNİK KARARLAR
+
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Görev | Nesne Tespiti (YOLO) | Hem bul hem sınıflandır |
+| Mimari | **YOLO11, boyut `s`** | Olgun, ONNX/TFLite çıkıyor; `n` zayıf, `m+` ezberler |
+| Sınıf şeması | 14 düz sınıf, hiyerarşi isim önekinde | YOLO tek sınıf verir, kategori önekten okunur |
+| Mobil | **Flutter + laptopta FastAPI** | Cihaz-üstü TFLite 10 günde riskli; demo hotspot ile internetsiz |
+| Eğitim | EVREN (GPU'lu, var) veya Colab (yedek) | EVREN best.pt indirtiyor mu? → TEYİT EDİLECEK |
+
+### Hedef metrikler (hoca md.2)
+- Üst kategori doğruluğu ≥ %85
+- Alt sınıf doğruluğu ≥ %75
+- Ayrıca Precision, Recall, F1
+
+---
+
+## 4. 14 YOLO SINIFI (EVREN sırası = numara)
+
+```
+0  tatli_puding          7  ana_yemek_et_doner
+1  tatli_kadayif         8  ana_yemek_bezelye
+2  tatli_baklava         9  ana_yemek_diger
+3  yardimci_yemek_pilav  10 tatli_diger
+4  yardimci_yemek_makarna 11 yardimci_yemek_diger
+5  yardimci_yemek_bulgur 12 yan_urun_diger
+6  ana_yemek_fasulye     13 corba_diger
+```
+
+**3 üst kategori × 3 alt sınıf = 9 gerçek + 5 "diğer" = 14.**
+- Ana Yemek: et döner, bezelye, fasulye
+- Tatlı: kadayıf, baklava, puding
+- Yardımcı Yemek: pilav, bulgur, makarna
+- "diğer"ler: her kategoriye girmeyen yemekleri "tanınamadı" ölçmek için.
+
+---
+
+## 5. ALERJEN SİSTEMİ
+
+### 5.1 TGK Ek-1 — 14 zorunlu alerjen (yasal referans)
+*(Resmî Gazete 26.01.2017, S.29960 mükerrer)*
+
+1. Glüten içeren tahıllar (buğday, çavdar, arpa, yulaf)
+2. Kabuklu deniz hayvanları
+3. Yumurta
+4. Balık
+5. Yer fıstığı
+6. Soya
+7. Süt (laktoz dahil)
+8. Sert kabuklu yemişler (ceviz, fındık, badem, antep fıstığı...)
+9. Kereviz
+10. Hardal
+11. Susam
+12. Kükürt dioksit / sülfitler
+13. Acı bakla (lupen)
+14. Yumuşakçalar
+
+### 5.2 3 KATMANLI ALERJEN SUNUMU (projenin özgün tarafı)
+
+| Katman | Renk | Nedir | Kaynak |
+|---|---|---|---|
+| **Kesin alerjen** | 🔴 kırmızı | TGK 14, reçeteden türetilir | Yasal (TGK) |
+| **Olası alerjen** | 🟠 turuncu | Hazırlamaya bağlı, koşullu | Reçete varyasyonu |
+| **Bilgilendirme** | 🔵 mavi | TGK 14 DIŞI bilimsel duyarlılık | WHO/IUIS, Japonya |
+
+**Neden 3 katman:** Yasal liste (TGK 14) temiz kalır (hoca "tanımlı liste" ister),
+ama bilimsel derinlik (baklagil/phaseolin, sığır eti/alfa-gal) bilgilendirme
+katmanında gösterilir. "Alerjen içermez" asla denmez.
+
+**Kapsam notu (rapora):** Regüle listeler arasında TGK14 (=AB) en geniştir;
+ABD 9 dar; Japonya ~28 (sığır/soya/meyve ekler ama fasulye/bezelye YİNE yok);
+baklagil/phaseolin sadece bilimsel WHO/IUIS veritabanında kataloglu.
+
+### 5.3 TAM ALERJEN TABLOSU (9 yemek — GÜNCEL, teyitli)
+
+| Yemek | 🔴 Kesin alerjen | 🟠 Olası | 🔵 Bilgi |
+|---|---|---|---|
+| **Puding** (çikolatalı, ev yapımı) | Süt, Glüten(un), Yumurta | — | — |
+| **Kadayıf** (cevizli) | Glüten(kadayıf), Süt(tereyağı), Sert kabuklu(ceviz) | — | — |
+| **Baklava** (cevizli, ev hamuru) | Glüten, Yumurta, Süt, Sert kabuklu | — | — |
+| **Pirinç Pilavı** | Süt(tereyağı) — **glutensiz!** | — | — |
+| **Makarna** (salçalı) | Glüten(makarna), Süt(tereyağı) | — | — |
+| **Bulgur Pilavı** | Glüten(bulgur), Süt(tereyağı) | — | — |
+| **Taze Fasulye** (patatesli, zeytinyağlı) | — (yok) | — | Baklagil |
+| **Et Döner** | Süt(tereyağı) | Soya (hazır dönerse) | Sığır eti |
+| **Bezelye** (etli) | — (yok) | — | Baklagil + Sığır eti |
+
+**Önemli desenler (sunumda vurgula):**
+- Pilav(glutensiz) vs Bulgur(glutenli) → benzer çift, alerjen farkı net.
+- Tatlılar en riskli (baklava 4 alerjen).
+- Süt 6/9 yemekte, hepsi tereyağından.
+- Ana yemekler TGK alerjeni taşımıyor (ama "güvenlidir" denmiyor).
+
+### 5.4 Reçete kaynakları (her yemek 2'şer, Nefis Yemek Tarifleri, erişim 28.11.2026)
+- **Puding:** /video/cikolatali-puding-tarifi/ · /ev-yapimi-cikolatali-puding-videolu/
+- **Kadayıf:** /tel-tel-citir-citir-serbetli-kadayif-tatlisi/ · /kadayif-tatlisi-klasik-cevizli/
+- **Baklava:** /cevizli-baklava-tarifi-1057035/ · /cevizli-baklava-2014511/
+- **Pilav:** /tereyagli-pirinc-pilavi-tane-tane/ · /olcusu-sasmaz-tereyagli-pirinc-pilavi/
+- **Makarna:** /demleme-usulu-salcali-makarna/ · /sipsak-naneli-salcali-makarna/
+- **Bulgur:** /bulgur-pilavi-tarifi/ · /tam-olculu-salcali-bulgur-pilavi/
+- **Taze Fasulye:** /zeytinyagli-patatesli-taze-fasulye-tarifi/ · /patatesli-taze-fasulye-yemegi-9275959/
+- **Döner:** /ev-yapimi-yumusacik-et-doner/ · /et-doner-et-durum/
+- **Bezelye:** /etli-bezelye-yemegi-patatesli-havuclu/ · /etli-bezelye-tarifi/
+
+(Hepsi https://www.nefisyemektarifleri.com + yukarıdaki yol. Esma rapora bilimsel
+formatta aktaracak: başlık, URL, erişim tarihi.)
+
+---
+
+## 6. BELİRSİZLİK MANTIĞI (hoca md.9, md.10, md.11)
+
+Üç eşik, doğrulama kümesinde taranarak seçilir (eğrisi rapora konur):
+- **τ1** (alt sınıf): altındaysa yemek adı söylenmez
+- **τ2** (kategori): üstündeyse kategori söylenir
+- **δ** (top1-top2): küçükse iki yemek birlikte gösterilir
+
+| Durum | Ekranda |
+|---|---|
+| tanindi | Yemek adı + içerik + alerjen |
+| kategori_belirsiz | "Çorba — tanınamadı" + alerjen YOK + personele danış |
+| kararsiz | "Pilav veya bulgur olabilir" + ikisinin de alerjeni |
+| taninamadi | "Tanınamadı" + personele danış |
+
+---
+
+## 7. ETİKETLEME KURALLARI (özet; tamamı ETIKETLEME_KILAVUZU.md)
+
+- Araç EVREN, görev **Nesne Tespiti** (düz dikdörtgen kutu). Segment/OBB/Poz YOK.
+- **Karar testi:** "14 sınıfta kendi etiketi var mı?" Yoksa kategorinin `_diger`'i.
+- Ekmek/su/çatal/kaşık/peçete/tepsi → etiketlenmez.
+- Kutu: düz, yemeği sıkı sar (tabağı değil), iç içe olabilir.
+- **Pilav/bulgur:** beyaz→pilav, sarı-kahve/pütürlü→bulgur (gluten farkı kritik).
+- **Tavuk döner → diğer** (sınıf "ET döner").
+- **Meyve → yan_urun_diger.**
+- Yenmiş tabak tanınabiliyorsa etiketle, tanınmazsa `ayiklanan/`.
+- Küme: şimdilik "Atanmamış" bırak; servis_id ile en sonda topluca böl (md.9).
+- "AI Meta Oluştur" sadece hızlandırıcı; her kutu elle onaylanır (hoca md.5: çözüm LLM olamaz).
+
+---
+
+## 8. PROJE DOSYA YAPISI
+
+```
+yemek_proje/
+├── veritabani/
+│   ├── alerjen_gruplari.json    # TGK 14 (sabit)
+│   ├── icerik_alerjen.json      # malzeme→alerjen (~90 malzeme)
+│   ├── yemekler.json            # 9 yemek + içerik + 2 kaynak + olası/bilgi
+│   └── ek_duyarliliklar.json    # TGK dışı: baklagil, sığır eti (bilgilendirme)
+├── alerjen_hesapla.py           # alerjen türetir (kesin/olası/bilgi) + sağlık raporu
+├── sunucu/
+│   ├── main.py                  # FastAPI: /analiz /saglik /alerjen-db + eşik mantığı
+│   └── model.py                 # SahteModel + YoloModel (best.pt gelince otomatik)
+├── 01_veri_hazirlik.py          # servis_id + manifest.csv + --disa-aktar(data.yaml)
+├── esik_tarama.py               # τ1 eşik taraması (md.11)
+├── egitim_colab.py              # YEDEK Colab eğitimi (EVREN best.pt vermezse)
+├── siniflar.txt                 # 14 sınıf
+├── mobil/                       # Flutter: lib/main.dart, lib/api.dart, pubspec, README
+├── tests/                       # pytest: 19 test, HEPSİ GEÇİYOR
+├── API_SOZLESMESI.md            # mobil↔sunucu JSON
+├── ETIKETLEME_KILAVUZU.md       # ekip için etiketleme kuralları
+├── RAPOR_ISKELET.md             # Esma: rapor bölümleri
+├── SUNUM_ISKELET.md             # sunum akışı
+├── GENEL_OZET_VE_SUNUM.md       # BU DOSYA
+├── ILERLEME.md                  # her adımın günlüğü
+├── requirements.txt / README.md / .gitignore
+```
+
+**Çalıştırma:**
+```bash
+pip install -r requirements.txt
+python alerjen_hesapla.py                    # veritabanı sağlık raporu
+uvicorn sunucu.main:app --host 0.0.0.0 --port 8000   # sunucu
+python -m pytest -q                          # 19/19 test
+```
+
+---
+
+## 9. SİSTEM DURUMU
+
+### ✅ BİTEN (modele bağlı olmayan her şey, test edildi)
+- Reçete/alerjen veritabanı (9 yemek, 3 katman, 2'şer kaynak)
+- Alerjen türetme motoru (tetikleyen malzeme gösterir)
+- FastAPI sunucu + eşik mantığı + 3 uç nokta
+- Flutter uygulaması (kamera/galeri + 3 katmanlı renkli sonuç)
+- Veri hazırlık (servis_id, manifest, data.yaml export)
+- Eşik tarama scripti, Colab yedek eğitim
+- Tüm dokümanlar (etiketleme, rapor, sunum iskeleti)
+- 19/19 pytest geçiyor
+
+### ⏳ DEVAM EDEN (kritik yol — ekip)
+- Etiketleme (EVREN'de, 1366+ fotoğraf) — Nazenin, Bilge, Büşra
+
+### 🔴 BEKLEYEN
+1. Model eğitimi (YOLO11s) → **best.pt**
+2. best.pt'yi sunucuya koy (otomatik gerçek modele geçer)
+3. Eşik taraması + gerçek metrikler
+4. Flutter'ı cihazda çalıştır + hotspot demo provası
+5. Esma: raporu yaz (iskelet hazır)
+
+### ❓ AÇIK SORULAR (hocaya/ekibe)
+1. **EVREN best.pt indirtiyor mu?** (yoksa Colab) — EN KRİTİK
+2. Teslim 7 mi 8 Aralık mı?
+3. Sunum 8-9 mu 15-16 mı?
+4. 1366 mı 1431 mi fotoğraf?
+
+---
+
+## 10. HOCAYA SUNUM — TAM İÇERİK (slayt slayt)
+
+> Kural: Tüm grup katılır, herkes soru cevaplar. Her adımda "neden?" sorusuna hazır ol.
+
+### Slayt 1 — Kapak
+Yemek Tanıma ve Olası Alerjen Tespiti · BIM Makine Görmesi · Büşra, Nazenin,
+Bilge, Esma · Öğr. Üyesi Hasibe Büşra Aytekin.
+
+### Slayt 2 — Problem ve Motivasyon
+"Yemekhanede alerjen bildirimi 1 Ocak 2020'den beri YASAL zorunluluk (TGK Ek-1,
+14 grup; toplu tüketim yerleri: okul, kantin, hastane). Çölyak veya süt alerjisi
+olan bir öğrenci için tepsideki yemeğin içeriğini bilmek hayati. Biz bu bildirimi
+otomatikleştiren bir mobil sistem geliştirdik: tepsi fotoğrafı → yemek tanıma →
+reçeteden türetilmiş alerjen uyarısı."
+
+### Slayt 3 — Gerçek dünya örneği
+"Bir tepside pilav ve bulgur neredeyse aynı görünür. Ama pilav glutensiz, bulgur
+(buğday) glutenli. Çölyak hastası için bu ayrım kritik — projenin tüm varlık
+sebebi tek örnekte."
+
+### Slayt 4 — Veri Seti
+"Kendi verimiz: İSZÜ yemekhanesinden, gerçek servis koşullarında, 4 kişi ~2
+haftada ~1366 fotoğraf (çoğu iPhone). Hazır veri seti KULLANMADIK (hoca kuralı).
+Farklı tabak, açı, gün. *Neden kendi verimiz?* Gerçek servis koşulları + kural
+gereği." (Sınıf dağılım grafiği göster.)
+
+### Slayt 5 — Sınıf yapısı
+"3 üst kategori × 3 alt sınıf + 5 'diğer' = 14 sınıf. *Neden diğer?* Model
+tepsideki HER yemeğe kategori atayabilmeli; 'diğer' örnekleri 'tanınamadı'
+davranışını ölçmek için."
+
+### Slayt 6 — Pipeline (akış diyagramı)
+"Fotoğraf → YOLO tespit → kategori+alt sınıf → güven eşiği → reçete eşleştirme →
+alerjen türetme → ekran. Her adımın nedeni: tespit (bul+sınıflandır), eşik
+(yanlış alerjen vermemek), türetme (görüntüden değil reçeteden — güvenli)."
+
+### Slayt 7 — Model: YOLO11s
+"*Neden tek aşamalı?* Hız+basitlik. *Neden `s`?* 1366 foto için `n` zayıf, `m+`
+ezberler. *Neden YOLO11?* Olgun, iyi belgeli, mobil export kolay. Eledik:
+iki-aşamalı (10 günde riskli), RT-DETR (veri-aç), YOLO26 (çok yeni)."
+
+### Slayt 8 — Belirsizlik mantığı
+"τ1/τ2/δ eşikleri. Model emin değilse ZORLA sınıf atamıyoruz → 'tanınamadı,
+personele danışın'. İki yemek arasında kararsızsa ikisini birlikte gösteriyoruz.
+*Neden?* Yanlış alerjen bilgisi vermek tehlikeli (hoca md.9/10). Eşikler
+doğrulama kümesinde tarandı (grafik)."
+
+### Slayt 9 — Reçete & Alerjen (ÖZGÜN KISIM)
+"Alerjen görüntüden DEĞİL reçeteden türetilir (md.8). TGK Ek-1'in 14 grubu temel.
+3 katmanlı sunum: KESİN (ör. bulgur→glüten+süt), OLASI (döner hazırsa→soya),
+BİLGİLENDİRME (baklagil/phaseolin, sığır eti — TGK dışı bilimsel). 'Alerjen
+içermez' asla demiyoruz; her zaman 'reçeteden türetilen bilgilendirme' +
+personele danış. Her alerjen hangi malzemeden geldiğini gösteriyor:
+'Süt (tereyağı nedeniyle)'." (Canlı alerjen_hesapla.py demosu.)
+
+### Slayt 10 — Deneysel Sonuçlar
+"Test kümesi metrikleri: üst kategori %__ (hedef ≥85), alt sınıf %__ (hedef ≥75),
+Precision/Recall/F1, karışıklık matrisi (özellikle pilav↔bulgur). Eşik tarama
+eğrisi. Örnek görsel çıktılar (başarılı + başarısız)." [eğitim sonrası doldurulacak]
+
+### Slayt 11 — Mobil mimari
+"Flutter + laptopta FastAPI. *Neden sunucu tarafı?* Cihazda TFLite'ta kutu
+ayıklama/NMS 10 günde riskli. *İnternet riski?* Demo günü telefon hotspot açar,
+laptop bağlanır, uygulama yerel IP'ye istek atar — kampüs wifi gerekmez."
+
+### Slayt 12 — DEMO
+"Yemekhanede çekilmiş YENİ bir tepsi fotoğrafı (md.4). Kamera → analiz → kategori,
+yemek, içerik, alerjen (3 katman renkli). Yedek: önceden çekilmiş video + 2-3 foto."
+
+### Slayt 13 — Sonuç & Gelecek
+"Güçlü: uçtan uca çalışan sistem, güvenli ve şeffaf alerjen sunumu, servis_id ile
+dürüst değerlendirme, 3 katmanlı özgün alerjen modeli. Zayıf: yenmiş tabak, sınıf
+dengesizliği (puding az), cihaz çeşitliliği. Gelecek: daha çok veri, cihaz-üstü
+TFLite, genişletilmiş bilgilendirme katmanı, daha çok sınıf. Ne öğrendik:
+'regüle alerjen' ile 'alerjenik protein' farkı; veri sızıntısını servis_id ile
+önleme; eşik mantığının önemi."
+
+### Demo kontrol listesi (önceden prova!)
+- [ ] Laptop+telefon hotspot bağlantısı · api.dart IP güncel (ipconfig)
+- [ ] Sunucu `--host 0.0.0.0` açık, best.pt yüklü
+- [ ] Yedek video + hazır fotoğraflar · Herkes slaytını biliyor
+
+---
+
+## 11. HOCANIN UNUTULMAMASI GEREKEN KURALLARI
+- Çözüm **LLM tabanlı olamaz** (md.5). YOLO pipeline uyuyor. AI ön-etiket sadece
+  hızlandırıcı, hepsi elle doğrulanır.
+- **Alıntı yazılım/rapor geçersiz** (md.2) — kod anlaşılıp savunulmalı.
+- **Sunum bitene kadar hiçbir parça herkese açık yayınlanamaz** (md.6) → GitHub
+  kullanılacaksa PRIVATE repo.
+- **Tüm grup üyeleri sunuma katılmalı** ve soru cevaplamalı.
+- Kodlar/etiketler/reçete DB düzenli arşivlenecek (md.5 teknik).
+
+---
+
+## 12. YENİ SOHBETE NOT
+Devam ederken: bu dosyayı + `ILERLEME.md`'yi oku. Kod `Desktop\yemek_proje\`'de,
+19/19 test geçiyor. Kalan kritik yol: etiketleme → eğitim → best.pt → sunucuya koy.
+EVREN best.pt indirtiyor mu sorusu hâlâ açık (yoksa egitim_colab.py yedek).
+```

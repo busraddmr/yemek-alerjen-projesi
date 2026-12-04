@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Model ağırlığı (büyük dosya — Drive/EVREN'de tutulur)
+best.pt
+*.pt
+
+# Test çıktıları (geçici, silinebilir)
+test_veri/
+test_labels/
+rapor/
+ornek_tahminler.csv
+esik_tarama_sonuc.csv
+
+# Flutter
+mobil/build/
+mobil/.dart_tool/
+mobil/android/
+mobil/ios/
+mobil/.flutter-plugins*
+
+# Sunum bitene kadar repo PRIVATE olmalı (hoca md.6)

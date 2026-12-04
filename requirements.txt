@@ -1,0 +1,16 @@
+# Sunucu (şimdi gerekli)
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+
+# Veri hazırlık (01_veri_hazirlik.py)
+Pillow>=10.0
+
+# Test
+pytest>=8.0
+httpx>=0.27
+
+# Gerçek model için (eğitim bitince, best.pt kullanılınca)
+# ultralytics>=8.2
+# opencv-python>=4.9
+# numpy>=1.26

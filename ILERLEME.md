@@ -1,0 +1,202 @@
+# İlerleme Notu — Yemek Tanıma & Alerjen Projesi
+
+Her adım (olumlu ✅ / olumsuz ⚠️/❌) buraya kaydedilir. En yeni en üstte.
+
+---
+
+## 2026-11-28 (döner ince ayar — süt yağdan, yoğurt sadece bilgi)
+
+- ✅ Döner: yoğurt kesin içerikten çıkarıldı (abartı). Süt KESİN kaldı ama artık
+      TEREYAĞINDAN (yağdan) türüyor: "Süt (tereyağı)". Yoğurt sadece kaynak_farki
+      notunda bilgi olarak. Soya olası, sığır eti bilgi aynı. 19/19 geçti.
+
+## 2026-11-28 (kaynak güncellemeleri — kullanıcının verdiği linkler)
+
+- ✅ Puding, Kadayıf, Baklava, Taze Fasulye kaynakları kullanıcının gönderdiği
+      yeni NYT linkleriyle değiştirildi. Alerjen türetmeleri AYNI kaldı.
+- ✅ Taze Fasulye artık "patatesli" -> icerik'e patates eklendi (alerjensiz).
+- ✅ alerjen_hesapla "eksik yok ✓", 19/19 test geçiyor.
+
+## 2026-11-28 (döner güncellemesi — süt artık KESİN)
+
+- 🔄 Kullanıcı kararı değişti: döner tariflerini inceleyince "kesin yağ+yoğurt"
+      çıkıyor. (Önce "yoğurt yok" demişti, en güncel karar: kesin var.)
+- ✅ Döner icerik'e yoğurt + tereyağı eklendi -> SÜT artık KESİN alerjen
+      (önceden olasıydı). "Süt (yoğurt, tereyağı)".
+- ✅ Kaynaklar 2 yoğurtlu tarifle değiştirildi: "Ev Yapımı Yumuşacık Et Döner"
+      (yoğurt+tereyağı) + "Et Döner (Et Dürüm)". Eski sade tarifler çıkarıldı.
+- ✅ Soya hâlâ olası (hazır dönerse). Sığır eti bilgilendirmede (dana eti).
+- ✅ Döner artık 3 katmanın da aktif olduğu örnek: Kesin süt / Olası soya /
+      Bilgi sığır eti.
+- ✅ 2 test güncellendi (döner kesin süt + olası soya). 19/19 geçti.
+
+## 2026-11-28 (BİLGİLENDİRME katmanı — TGK 14 dışı, baklagil + sığır eti)
+
+- ✅ Kullanıcı sorusu: "TGK 14 dışı daha kapsamlı liste?" -> araştırıldı:
+      TGK14=AB en geniş regüle liste; ABD 9 dar; Japonya ~28 (sığır/soya/meyve)
+      ama ortak fasulye/bezelye YİNE yok; baklagil/phaseolin sadece bilimsel
+      WHO/IUIS DB'de. Bu yüzden 3. katman "bilgilendirme" olarak eklendi.
+- ✅ Yeni dosya: ek_duyarliliklar.json — TGK 14 DIŞI bilgilendirme listesi.
+      Gruplar: baklagil (vicilin/legumin/phaseolin, WHO/IUIS) + sigir_eti
+      (alfa-gal / Japonya önerilen liste). 'alerjen' değil 'bilgi'.
+- ✅ 3 KATMANLI sistem artık: kesin alerjen (TGK14) / olası alerjen (koşullu) /
+      bilgilendirme (TGK14 dışı). Hepsi mobilde ayrı renk: kırmızı/turuncu/mavi.
+- ✅ alerjen_hesapla + sunucu + mobil + API sözleşmesi güncellendi.
+- ✅ Örnek çıktı: Taze Fasulye -> Bilgi: Baklagil. Etli Bezelye -> Bilgi:
+      Baklagil (bezelye) + Sığır eti (dana eti). Döner -> Olası soya/süt + Bilgi sığır eti.
+- ✅ Rapora kapsam karşılaştırması + 3 katman açıklaması eklendi.
+- ✅ Yeni test. 19/19 geçti.
+
+## 2026-11-28 (OLASI ALERJEN özelliği — projenin adı gibi)
+
+- ✅ Yeni kavram: "olasi_alerjenler" — KESİN değil, hazırlamaya bağlı koşullu
+      alerjenler. Projenin adı "Olası Alerjen Tespiti" ile birebir.
+- ✅ Et Döner: kesin alerjen YOK ama OLASI: Soya (hazır/paketli dönerse,
+      soya proteini dolgusu) + Süt (yoğurtla terbiye edilmişse). Her biri 'kosul'
+      taşıyor. 3. kaynak eklendi: "Mükemmel Katık Döner" (yoğurtlu terbiye, NYT).
+- ✅ alerjen_hesapla.py olasi_alerjenler türetiyor + raporda "Olası: ... (koşul)".
+- ✅ sunucu/main.py olasi_alerjenler'i tanindi + kararsiz çıktısına geçiriyor.
+- ✅ Mobil: OlasiAlerjen modeli + "Olası alerjenler (hazırlamaya göre)" bölümü
+      (turuncu, koşul metniyle). api.dart + main.dart.
+- ✅ API_SOZLESMESI'ne olasi_alerjenler örneği + açıklama.
+- ✅ 2 yeni test (alerjen + sunucu). 18/18 geçti.
+
+## 2026-11-28 (tetikleyen malzeme + taze fasulye + kapsamlı liste)
+
+- ✅ Fasulye düzeltildi: Kuru -> TAZE Fasulye (Zeytinyağlı). Yeşil fasulye
+      baklagil ama TGK 14'te değil -> alerjen yok. 2 NYT kaynağı eklendi.
+- ✅ Alerjen çıktısına TETİKLEYEN MALZEME eklendi: her alerjen hangi malzemeden
+      geldiğini taşıyor. Çıktı artık "Süt (tereyağı nedeniyle)", "Glüten (bulgur)"
+      gibi -> koşullu/şeffaf uyarı (reçeteye göre türetildiği belli, md.4).
+      Örnek: Baklava -> "Süt (yoğurt, tereyağı)".
+- ✅ icerik_alerjen.json KAPSAMLI hale getirildi (~90 malzeme): daha fazla glüten/
+      süt/kabuklu/balık kaynağı + baklagil açıklama notu (fasulye/bezelye/nohut/
+      mercimek TGK'da değil).
+- ✅ Mobil: Alerjen.etiket -> "Süt (tereyağı nedeniyle)"; çipte gösteriliyor.
+- ✅ API_SOZLESMESI'ne alerjen.malzemeler alanı + açıklama eklendi.
+- ✅ 'Tanınamadı/diğer/düşük güven -> alerjen ÜRETME + personele danış' kuralı
+      zaten main.py'de (satır 85-98,120-125); doğrulandı, test mevcut.
+- ✅ Yeni test (tetikleyen malzeme) eklendi. 16/16 geçti.
+
+## 2026-11-28 (yemekhane TEYİTLERİ işlendi)
+
+Kullanıcıdan yemekhane versiyonu teyitleri alındı ve işlendi:
+- ✅ Pilav/Bulgur/Makarna: TEREYAĞI kullanılıyor -> hepsine SÜT eklendi.
+- ✅ Baklava: EV YAPIMI hamur -> yumurta+yoğurt kaldı (glüten+yumurta+süt+sert kabuklu).
+- ✅ Puding: EV YAPIMI -> un(glüten)+yumurta eklendi -> Süt+Glüten+Yumurta.
+- ✅ Döner: terbiyede YOĞURT YOK -> alerjen yok. Yanında PATATES (garnitür) ->
+      icerik'e eklendi, etiketlemede dönerin kutusuna dahil (ayrı kutu yok).
+- Güncel alerjenler: Puding→Süt+Glüten+Yumurta | Kadayıf→Glüten+Süt+Sertkabuklu |
+  Baklava→Glüten+Yumurta+Süt+Sertkabuklu | Pilav→Süt | Makarna→Glüten+Süt |
+  Bulgur→Glüten+Süt | Fasulye/Döner/Bezelye→yok.
+- ⚠️→✅ test_puding eski {sut} bekliyordu, düştü; yeni gerçeğe ({sut,gluten,yumurta})
+      göre güncellendi. 15/15 tekrar geçti.
+
+## 2026-11-28 (reçete veritabanı — Nefis Yemek Tarifleri kaynaklı)
+
+- ✅ 9 yemeğin TAMAMI `yemekler.json`'da gerçek 2'şer NYT kaynağıyla dolduruldu
+      (TASLAK — Esma gözden geçirip yemekhane versiyonunu teyit edecek).
+- ✅ `alerjen_hesapla.py` artık "Tüm yemekler doğrulanmış, eksik yok ✓" (çıkış 0).
+      Türetilen alerjenler:
+        Puding→Süt | Kadayıf→Glüten+Süt+Sert kabuklu |
+        Baklava→Glüten+YUMURTA+Süt+Sert kabuklu | Pilav→Süt (glutensiz!) |
+        Makarna→Glüten | Bulgur→Glüten | Fasulye/Döner/Bezelye→yok
+- 🔎 ÖNEMLİ BULGU: Ev yapımı baklava hamurunda yumurta+yoğurt var (hazır yufkada
+      yok) → kaynak farkı olarak kaydedildi, güvenlik için birleşim içeriğe kondu.
+- 📌 Esma için her yemeğe `kaynak_farki` notu: yemekhane versiyonunda teyit
+      edilecek noktalar (yağ türü, etli/etsiz, paketli puding, hazır yufka vb.).
+- ✅ 15/15 test hâlâ geçiyor (yeni malzemeler icerik_alerjen.json'da tanımlı).
+
+## 2026-11-28 (gece — kullanıcı uyurken, sormadan kapsamlı çalışma)
+
+Ekip/raporu bekletmeyen, modele bağlı OLMAYAN her şey tamamlandı:
+- ✅ `ETIKETLEME_KILAVUZU.md` — konuştuğumuz TÜM kurallar tek belgede
+      (14-sınıf testi, pilav/bulgur renk kuralı, meyve→yan_urun_diger,
+      tavuk döner→diğer, kutu sıkılığı/düzlüğü, yenmiş tabak, küme=Atanmamış,
+      AI ön-etiket uyarısı, 20-foto QC).
+- ✅ `RAPOR_ISKELET.md` — PDF'teki 8 zorunlu bölüm + bildiğimiz gerçekler.
+      Literatür: GERÇEK ve ünlü 6 kaynak önerildi (Food-101, YOLO, Ultralytics,
+      UEC-Food, Im2Calories, Food Computing Survey) — Esma künye+tarih ekleyecek.
+      Metrikler [DOLDURULACAK] bırakıldı (uydurma yok).
+- ✅ `SUNUM_ISKELET.md` — 14 slayt + "neden" vurguları + demo kontrol listesi.
+- ✅ `egitim_colab.py` — YEDEK eğitim (EVREN best.pt vermezse). ultralytics ile
+      YOLO11s eğitim + test metrikleri. (Burada çalıştırılamadı: GPU/ultralytics yok.)
+- ✅ `esik_tarama.py` — τ1 taraması (md.11). Sentetik 90-satır CSV ile TEST EDİLDİ:
+      eğri üretti, Youden J ile τ1=0.65 önerdi, CSV yazdı. ✅
+- ✅ `01_veri_hazirlik.py` → `--disa-aktar` eklendi: servis_id ayrımına göre
+      images/labels train/val/test + data.yaml üretir. Sentetik veriyle TEST EDİLDİ,
+      data.yaml 14 sınıf doğru çıktı. ✅
+- ✅ `sunucu/main.py` → `/saglik` ve `/alerjen-db` uç noktaları eklendi.
+- ✅ `tests/` (pytest): `test_alerjen.py` (8 test) + `test_sunucu.py` (7 test).
+      **15/15 GEÇTİ.** Kilitlenen doğruluklar: bulgur→gluten, pilav→glutensiz,
+      baklava→3 alerjen, 'diğer'→None, belirsiz durumda alerjen boş (md.8),
+      et_doner→ana_yemek, kararsız→alternatif gelir.
+- ✅ `.gitignore` (best.pt, test çıktıları, flutter build, private repo notu),
+      `requirements.txt` güncellendi (Pillow, pytest, httpx).
+- ⚠️ Test çıktıları (test_veri/ test_labels/ rapor/ *.csv) SİLİNMEDİ (kullanıcı
+      silmeyi reddetti). .gitignore'a konuldu; istenirse elle silinebilir.
+
+## 2026-11-28 (devam 2)
+
+- ✅ dhash `tobytes()` düzeltmesi doğrulandı — deprecation uyarısı gitti, script temiz.
+- ✅ EVREN eğitim ekranı incelendi (ekran görüntüsü): TAM eğitim var.
+      Görev=Nesne Tespiti (doğru), Model aileleri: YOLO26/YOLO11/v10/v9/v8/
+      RT-DETR/RF-DETR/D-FINE. GPU: 1 GPU=10 CR/h ... 48 GPU=1680 CR/h.
+      Standart tarif: epoch 100, imgsz 640, patience 50, LR 0.01, augment orta.
+- 📌 KARAR: Model=YOLO11, boyut=s, Hesaplama=Tek GPU (1), Öncelikli=kapalı.
+- 📌 STRATEJİ: Etiketleme bitmeden KÜÇÜK deneme eğitimi yapılacak (mevcut
+      etiketli fotolarla) → iki açık soruyu test etmek için:
+      (a) best.pt indirilebiliyor mu? (b) küme ayrımı servis_id'ye göre yapılabiliyor mu?
+- ✅ `RAPOR_ISKELET.md` oluşturuldu (Esma için, PDF'teki zorunlu bölümlerle).
+
+## 2026-11-28
+
+### Backend temeli (modele bağlı olmayan kısım) — TAMAM
+- ✅ Proje iskeleti kuruldu: `Desktop\yemek_proje\`
+- ✅ `veritabani/alerjen_gruplari.json` — TGK Ek-1, 14 alerjen grubu
+- ✅ `veritabani/icerik_alerjen.json` — malzeme→alerjen eşleştirmesi
+- ✅ `veritabani/yemekler.json` — 9 yemek + taslak içerik (Esma doğrulayacak)
+- ✅ `alerjen_hesapla.py` — çalıştırıldı, türetme DOĞRU:
+      Puding→Süt, Kadayıf→Glüten+Süt+Sert kabuklu, Bulgur→Glüten,
+      Fasulye/Döner/Bezelye→yok. Çıkış kodu 1 (Esma kaynakları eksik, beklenen).
+- ⚠️ Windows konsolunda Türkçe bozuk çıktı → `sys.stdout.reconfigure(utf-8)`
+      eklenerek düzeltildi. ✅
+- ✅ `API_SOZLESMESI.md` — 4 durum (tanindi/kararsiz/kategori_belirsiz/taninamadi)
+- ✅ `sunucu/model.py` — SahteModel (best.pt yokken) + YoloModel (gelince otomatik)
+- ✅ `sunucu/main.py` — FastAPI + eşik mantığı (τ1=.60 τ2=.30 δ=.15)
+- ✅ Uçtan uca test (TestClient): 4 durumun hepsi doğru üretildi,
+      kararsiz→iki yemek+ikisinin alerjeni çalıştı.
+- ❌→✅ BUG: Et Döner kategorisi `ana_yemek_et` çıkıyordu (rsplit hatası).
+      `_kategori` sabit kategori önekiyle düzeltildi → `ana_yemek`. Doğrulandı.
+- ✅ `requirements.txt`, `README.md`, `siniflar.txt` (14 sınıf, EVREN sırası)
+- ✅ Bağımlılıklar kuruldu: fastapi, uvicorn, python-multipart, httpx
+
+### Flutter mobil uygulama — TAMAM (cihazda test kullanıcıda)
+- ✅ `mobil/pubspec.yaml` (image_picker + http)
+- ✅ `mobil/lib/api.dart` — sunucuya multipart gönderme + veri modelleri
+- ✅ `mobil/lib/main.dart` — kamera/galeri + 4 durum renkli sonuç kartları
+- ✅ `mobil/README.md` — flutter create, 2 Android ayarı, hotspot demo
+- ⏳ Flutter burada test edilemedi (SDK/cihaz yok) — kullanıcı çalıştıracak
+
+### Veri hazırlık
+- ✅ `01_veri_hazirlik.py` yazıldı — servis_id (dhash) + manifest.csv + küme ayrımı
+- ✅ Sentetik 5 fotoğrafla test edildi: manifest üretti, küme ayırdı
+- ⚠️ dhash eşiği (10) sentetik gradient görsellerde iki farklı tepsiyi birleştirdi
+      (2 servis_id çıktı, 3 beklenmişti). GERÇEK yüksek çözünürlüklü/farklı
+      tepsilerde sorun olmamalı ama `--esik` GERÇEK veride ayarlanmalı + manifest
+      elle gözden geçirilmeli.
+- ⚠️→✅ Pillow 12 `getdata` deprecation uyarısı → `tobytes()` ile düzeltildi.
+
+### Kararlar / teyitler
+- ✅ Pilav ŞEHRİYESİZ (sade pirinç) teyit edildi → glüten YOK. yemekler.json
+      güncellendi. Pilav(glutensiz)/bulgur(glutenli) = temiz benzer çift.
+- ✅ Export formatı: YOLOv5/v8 PyTorch (Y5) — YOLO11 eğitimi için data.yaml dahil.
+- ✅ EVREN'de TAM eğitim var (GPU kredili). Görev=Nesne Tespiti doğru seçili.
+
+### Açık / bekleyen
+- ❓ EVREN eğitilen `best.pt` ağırlığını İNDİRTİYOR mu? (FastAPI için şart)
+      → Deneme eğitimiyle test edilecek.
+- ❓ EVREN küme ayrımını rastgele mi yapıyor? servis_id'ye saygı duymazsa md.9
+      ihlali. Kontrol edilecek.
+- ⏳ Etiketleme devam ediyor (fotolar tam değil) — kritik yol.
+- ⏳ Esma: 9 yemek × 2 kaynak, yemekler.json doğrulama.
