@@ -246,6 +246,59 @@ yakalanması (τ1 altındaki tespitlerin zaten `kategori_belirsiz` üretmesi)
 değerlendirilebilir. (c) seçeneği sistemde hâlihazırda mevcuttur ve bu
 başarısızlığın etkisini kısmen telafi etmektedir.
 
+### 6.2e Bezelye vakası — güvenli olmayan bir hata örneği
+
+§6.2c'de `ana_yemek_bezelye` sınıfının doğrulama kümesinde tespit edilemediği
+belirtilmişti. Bu durumun sahadaki sonucunu incelemek için, bezelye içeren iki
+gerçek tepsi fotoğrafı sisteme verilmiştir. **İki fotoğraf iki farklı davranış
+üretmiştir.**
+
+**Vaka 1 (`tepsi_02`).** Sistem bezelye tabağını **%93,1 güvenle "Taze Fasulye
+(Zeytinyağlı)"** olarak tanımlamıştır. Güven değeri τ1 = 0,60 eşiğinin çok
+üzerinde olduğundan belirsizlik mekanizmaları devreye girmemiş, yemek adı ve
+alerjen bilgisi kullanıcıya kesin bilgi olarak sunulmuştur. İki yemeğin
+reçeteleri karşılaştırıldığında:
+
+| | Bezelye (Etli) | Taze Fasulye (Zeytinyağlı) |
+|---|---|---|
+| Et içeriği | **dana eti** | yok |
+| Bilgi notları | Baklagil + **Sığır eti duyarlılığı** | Baklagil |
+
+Dolayısıyla hatalı sınıflandırma, yalnızca yanlış bir yemek adı üretmekle
+kalmamış, **gerçekte var olan "sığır eti (kırmızı et) duyarlılığı" bilgisinin
+hiç gösterilmemesine** yol açmıştır. Alfa-gal duyarlılığı bulunan bir kullanıcı
+için bu, sistemin önlemeyi amaçladığı hata türünün ta kendisidir. Aynı
+fotoğrafta çorba da `yan_urun` kategorisine atanarak kategori düzeyinde de
+hatalı sınıflandırılmıştır.
+
+**Vaka 2 (`tepsi_03`).** Aynı yemek, farklı açı ve aydınlatmada çekildiğinde
+`ana_yemek_bezelye` olarak yalnızca %26,6 güvenle tespit edilmiş, bu değer
+τ2 = 0,30 eşiğinin altında kaldığından sistem **"tanınamadı"** durumuna geçmiş
+ve hiçbir yemek adı veya alerjen bilgisi üretmemiştir. Bu davranış tasarıma
+uygundur: sistem emin olmadığında susmaktadır.
+
+**Değerlendirme.** Aynı yemeğin iki fotoğrafı, biri güvenli (sessiz kalma) biri
+güvensiz (yüksek güvenle yanlış bilgi) olmak üzere iki uç sonuç üretmiştir. Bu,
+eşik tabanlı belirsizlik yönetiminin **yalnızca modelin düşük güven ürettiği
+durumlarda** koruma sağladığını, modelin yanıldığı hâlde yüksek güven ürettiği
+durumlarda ise koruma sağlamadığını göstermektedir. Eşik mekanizması bir
+yedektir; sınıf başına yeterli eğitim verisinin yerini tutmaz.
+
+Düşük güven eşiğinde (0,02) yapılan taramada Vaka 1 görüntüsünde
+`ana_yemek_bezelye` hiçbir aday kutuda yer almamıştır. Bu nedenle ikinci en
+olası sınıfı gösterme (`kararsiz` durumu) gibi bir çıkarım katmanı iyileştirmesi
+de bu hatayı yakalayamazdı. **Çözüm model düzeyinde değil, veri düzeyindedir:**
+`ana_yemek_bezelye` sınıfı için hedefli veri toplanması ve yeniden eğitim
+gerekmektedir.
+
+Görseller: `rapor/gorseller/tepsi_02_bezelye_tespit.png` ve
+`tepsi_03_bezelye_tespit.png`.
+
+> **Ek gözlem (demo için).** `tepsi_03` görüntüsünde model, komşu tepsideki
+> yemekleri de tespit etmiştir. Sistem görüntüdeki tüm yemekleri bulmakta,
+> "hangi tepsi" ayrımını yapmamaktadır. Canlı demoda tepsinin tek başına
+> çerçevelenmesi gerekir; bu aynı zamanda raporda belirtilecek bir sınırlılıktır.
+
 ### 6.3 Doldurulacaklar
 - Bezelye ile gerçek bir tepsi fotoğrafı çekilip sistemde denenmeli: model
   gerçekten bulamıyor mu, yoksa düşük güvenle mi buluyor? (§6.2c notu)

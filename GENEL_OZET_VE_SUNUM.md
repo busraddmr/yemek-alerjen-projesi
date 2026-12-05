@@ -275,7 +275,18 @@ python -m pytest -q                          # 19/19 test
    bağımsızlığı da korumaktadır." Hocaya da bu cümleyle anlatılır — "biz bunu
    düşündük ve kontrol ettik" demek rapor için değerli.
 
-2b. 🔴 **BEZELYE MODELDE YOK.** Karışıklık matrisi çözüldü (tablo rapor §6.2c).
+2a. 🔴🔴 **EN ÖNCELİKLİ İŞ: BEZELYE VERİSİ TOPLAYIP YENİDEN EĞİTMEK.**
+   Test edildi: bezelye tepsisine **%93 güvenle "Taze Fasulye (Zeytinyağlı)"**
+   dedi. Bezelye ETLİ, fasulye zeytinyağlı → **sığır eti uyarısı yutuldu.**
+   Güven yüksek olduğu için eşikler yakalayamıyor. İkinci fotoğrafta ise %27
+   ile "tanınamadı" dedi (güvenli ama işe yaramaz).
+   - conf=0,02'de bile bezelye aday değil → top-2 mantığı kurtarmaz
+   - **Tek çözüm veri.** EVREN'de `ana_yemek_bezelye` kaç etiketli görüntü var?
+     (tahmin: <20). Hedefli bezelye fotoğrafı toplanıp yeniden eğitilmeli.
+   - Yetişmezse: demoda bezelyeli tepsi KULLANMA, raporda sınırlılık yaz.
+   - Detay ve görseller: rapor §6.2e
+
+2b. 🔴 **BEZELYE MODELDE YOK (metrik tarafı).** Karışıklık matrisi çözüldü (tablo rapor §6.2c).
    50+ örneği olan 9 sınıf mükemmel (Recall %94,3-100). Ama üç sınıfta
    Recall %0: `yardimci_yemek_diger` (2 örnek), `ana_yemek_diger` (6 örnek) —
    bunlar örnek yetersizliği, sorun değil. **`ana_yemek_bezelye` ise 4 örnek

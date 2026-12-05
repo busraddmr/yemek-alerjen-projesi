@@ -44,6 +44,36 @@ Her adım (olumlu ✅ / olumsuz ⚠️/❌) buraya kaydedilir. En yeni en üstte
       Kullanım: `python 02_sizinti_kontrol.py <evren_veri_klasoru>`
       Veri elde yoksa indirmeden hesap yapan mod: `--tepsi-basina <k>`.
 
+- 🔴🔴 **BEZELYE TESTİ YAPILDI — EN CİDDİ BULGU.** İki gerçek bezelye tepsisi
+      denendi, **iki farklı sonuç** çıktı:
+
+      **Tepsi 2 (dikey) — TEHLİKELİ:** bezelyeye **%93,1 güvenle "Taze Fasulye
+      (Zeytinyağlı)"** dedi. τ1=0,60'ın çok üstünde olduğu için hiçbir
+      belirsizlik mekanizması devreye girmedi. Somut zarar:
+      | | Bezelye (Etli) | Taze Fasulye (Zeytinyağlı) |
+      |---|---|---|
+      | et | **dana eti var** | yok |
+      | bilgi notu | Baklagil + **Sığır eti duyarlılığı** | Baklagil |
+      Yani **sığır eti uyarısı tamamen yutuldu.** Alfa-gal duyarlılığı olan
+      kullanıcı için gerçek kayıp — projenin önlemeye çalıştığı hatanın ta
+      kendisi. Ayrıca çorbayı `yan_urun` %59 sandı (kategori bile yanlış).
+
+      **Tepsi 3 (yatay) — GÜVENLİ:** aynı yemek, `ana_yemek_bezelye` %26,6 →
+      τ2=0,30 altı → **"tanınamadı"**. Hiçbir şey uydurmadı. Çorbayı %97 buldu.
+
+      **DERS (rapor §6.2e'ye yazıldı):** eşik mekanizması sadece model DÜŞÜK
+      güven ürettiğinde koruyor. Model yanılıp YÜKSEK güven ürettiğinde
+      koruma yok. Eşik bir yedek, yeterli verinin yerine geçmiyor.
+
+      **Top-2 mantığı kurtarmaz:** conf=0,02'de bile tepsi 2'de bezelye hiçbir
+      aday kutuda yok. Model bezelyeyi öğrenmemiş. **Çözüm veri: bezelye
+      fotoğrafı topla, etiketle, yeniden eğit.**
+
+      **Demo notu:** tepsi 3'te komşu tepsideki yemekleri de tespit etti.
+      Sistem "hangi tepsi" ayrımı yapmıyor — demoda tepsiyi tek başına çek.
+
+      Görseller: `rapor/gorseller/tepsi_02_bezelye_tespit.png`, `tepsi_03_*`.
+
 - 🔴 **KARIŞIKLIK MATRİSİ ÇÖZÜLDÜ — asıl sorun bezelye.**
       Matristen sınıf bazlı Recall/Precision + örnek sayıları çıkarıldı
       (toplam 3.203 etiketli nesne). Tablo rapor §6.2c'ye işlendi.
