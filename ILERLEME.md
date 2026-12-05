@@ -44,6 +44,16 @@ Her adım (olumlu ✅ / olumsuz ⚠️/❌) buraya kaydedilir. En yeni en üstte
       Kullanım: `python 02_sizinti_kontrol.py <evren_veri_klasoru>`
       Veri elde yoksa indirmeden hesap yapan mod: `--tepsi-basina <k>`.
 
+- ⚠️→✅ **F1 rakamı düzeltildi: %93,9 değil %90,5.** EVREN'in üst rozetindeki
+      F1 %93,9, ekrandaki P ve R'den hesaplanan harmonik ortalama
+      (2·0,973·0,907/(0,973+0,907)); Metrikler sayfasındaki F1 kartı ise
+      **%90,5** — platformun kendi ölçtüğü değer. Tüm dokümanlarda %90,5'e
+      çevrildi. Hoca "bu F1 nereden geliyor" diye sorarsa türetilmiş rozet
+      rakamını savunamayız; ölçülen değeri yazıyoruz.
+      Eğitim 100 epoch, en iyi epoch da 100 — yani eğri hâlâ hafif yükseliyordu,
+      daha uzun eğitim denenebilirdi (ama 300 epoch denemesi daha kötü çıkmıştı;
+      fark artırma agresifliğinden). Bu da rapor §6.1'de yorumlanabilir.
+
 - ✅ **md.9 SIZINTI RİSKİ KAPANDI — veri seti indirmeye gerek kalmadı.**
       Risk tamamen tepsi başına foto sayısına (k) bağlı: k fotoğraflı bir
       tepsinin kümelere yayılma olasılığı 1 − Σpᵢᵏ. k=1 → %0, k=2 → %46,
@@ -66,7 +76,7 @@ Her adım (olumlu ✅ / olumsuz ⚠️/❌) buraya kaydedilir. En yeni en üstte
 
 - ✅ `best.pt` EVREN'den indirildi ve repoya eklendi (45 MB, `.gitignore`'dan
       çıkarıldı — GitHub 100 MB sınırının altında).
-      **YOLOv8m, mAP@50 %92,0 | mAP@50-95 %68,6 | P %97,3 | R %90,7 | F1 %93,9.**
+      **YOLOv8m, mAP@50 %92,0 | mAP@50-95 %68,6 | P %97,3 | R %90,7 | F1 %90,5.**
 - ✅ EVREN'de 3 deneme yapılmış; ablasyon tablosu rapora işlendi (§6.1):
       | Mimari | Görsel | Epoch | Artırma | mAP@50 |
       | YOLOv8m | 4.804 | 300 | Agresif | %88,8 |

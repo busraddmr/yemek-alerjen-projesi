@@ -16,7 +16,13 @@ veritabanıyla eşleştiren ve malzemeden **alerjen türeten** bir mobil sistem.
 | mAP@50-95 | %68,6 |
 | Precision | %97,3 |
 | Recall | %90,7 |
-| F1 | %93,9 |
+| F1 | %90,5 |
+
+> **F1 neden %90,5, %93,9 değil?** EVREN'in üst rozetinde F1 %93,9 yazıyor ama
+> bu, ekranda gösterilen P ve R'den hesaplanan harmonik ortalama
+> (2·0,973·0,907/(0,973+0,907) = %93,9). Metrikler sayfasındaki **F1 kartı
+> %90,5** — platformun kendi ölçtüğü değer. Raporda ölçülen değeri kullanıyoruz;
+> türetilmiş rozet rakamı savunulabilir değil.
 
 3 deneme yapıldı; seçilen: YOLOv8m / 100 epoch / orta artırma. Karşılaştırma
 tablosu ve yorumu `RAPOR_ISKELET.md` §6'da.

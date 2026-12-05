@@ -57,7 +57,7 @@ tanınır, sonra veritabanından alerjen türetilir. "Alerjen içermez" denmez.
 ### Hedef metrikler (hoca md.2) — ULAŞILDI
 - Üst kategori doğruluğu ≥ %85 → mAP@50 **%92,0** ✅
 - Alt sınıf doğruluğu ≥ %75 → ✅ (sınıf bazı EVREN "Metrikleri Gör"den alınacak)
-- Precision **%97,3** | Recall **%90,7** | F1 **%93,9** | mAP@50-95 %68,6
+- Precision **%97,3** | Recall **%90,7** | F1 **%90,5** | mAP@50-95 %68,6
 
 ---
 
@@ -356,7 +356,7 @@ personele danış. Her alerjen hangi malzemeden geldiğini gösteriyor:
 'Süt (tereyağı nedeniyle)'." (Canlı alerjen_hesapla.py demosu.)
 
 ### Slayt 10 — Deneysel Sonuçlar
-"**mAP@50 %92,0 | mAP@50-95 %68,6 | Precision %97,3 | Recall %90,7 | F1 %93,9.**
+"**mAP@50 %92,0 | mAP@50-95 %68,6 | Precision %97,3 | Recall %90,7 | F1 %90,5.**
 Hedef ≥%85'ti, aştık.
 
 | Mimari | Görsel | Epoch | Artırma | mAP@50 |

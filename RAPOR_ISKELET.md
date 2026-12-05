@@ -10,7 +10,7 @@
 ## 1. Özet (yarım sayfa)
 Problem (yemekhane tepsisinden yemek tanıma + alerjen uyarısı), sistemin genel
 yapısı (YOLOv8m tespit → reçete eşleştirme → alerjen türetme → mobil), ve elde
-edilen sonuçlar: **mAP@50 %92,0 — Precision %97,3, Recall %90,7, F1 %93,9**
+edilen sonuçlar: **mAP@50 %92,0 — Precision %97,3, Recall %90,7, F1 %90,5**
 (EVREN platformu, 14 sınıf, doğrulama kümesi).
 
 ## 2. Giriş — Problem, amaç, motivasyon
@@ -81,7 +81,7 @@ edilen sonuçlar: **mAP@50 %92,0 — Precision %97,3, Recall %90,7, F1 %93,9**
 | 2 | **YOLOv8m** | **gidav2 / v2** | **4.804** | **100** | **Orta** | **%92,0** | **%97,3** | **%90,7** | **10 dk** |
 | 3 | YOLO11m | gida_Alerjen / v1.0 | 2.051 | 300 | Agresif | %87,9 | %91,8 | %87,2 | 30 dk |
 
-Hepsi 640 px, 4× GPU. **Seçilen: #2** (`best.pt`, F1 %93,9).
+Hepsi 640 px, 4× GPU. **Seçilen: #2** (`best.pt`, F1 %90,5).
 
 **Yorumlanacak üç bulgu (rapor için değerli):**
 1. **Daha çok epoch + agresif artırma DAHA KÖTÜ** (#1 vs #2: %88,8 < %92,0).
