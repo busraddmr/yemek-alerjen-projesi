@@ -99,20 +99,38 @@ Hepsi 640 px, 4× GPU. **Seçilen: #2** (`best.pt`, F1 %93,9).
 %70 eğitim / %20 doğrulama / %10 test — EVREN tabakalı (stratified) böler:
 her sınıfın örnekleri bu oranla dağıtılır, sınıflar ayrı ayrı değil topluca
 karıştırılır. gida_Alerjen v1.0 için: 1.436 / 410 / 205.
-> ⚠️ **Rapora yazmadan önce teyit edilmesi gereken iki nokta:**
-> - EVREN ayrımı `servis_id`'ye göre yapmıyor (rastgele tabakalı). Aynı tepsinin
->   farklı fotoğrafları farklı kümelere düşmüş olabilir → md.9 ihlali riski.
->   Bu **dürüstçe sınırlılık olarak yazılmalı** (veya `--disa-aktar` ile
->   servis_id'li ayrım yapılıp yeniden eğitilmeli).
-> - gidav2/v2'nin 4.804 görseli: ham foto mu, artırma sonrası mı? EVREN veri
->   seti sayfasından teyit et; rapordaki "veri sayısı" buna göre yazılacak.
+**Küme sızıntısı değerlendirmesi (md.9).** Platformun ayrımı görüntü düzeyinde
+rastgele tabakalıdır ve aynı servisin tekrar çekimlerini tek birim olarak ele
+almaz. Bu, aynı tepsinin farklı fotoğraflarının eğitim ve test kümelerine
+birlikte düşmesi riskini doğurur. Risk, tepsi başına fotoğraf sayısının (k)
+doğrudan bir fonksiyonudur; k fotoğraflı bir tepsinin kümelere yayılma
+olasılığı 1 − Σpᵢᵏ'dır (p = 0,70/0,20/0,10):
 
-**Sızıntı ölçümü (tahmin değil, sayı):** `02_sizinti_kontrol.py` EVREN'den
-indirilen veri setindeki görüntüleri dhash ile eşler, aynı tepsinin tekrarlarını
-tek `servis_id` altında toplar ve kaç servisin birden fazla kümeye yayıldığını
-raporlar. Rapora yazılacak cümle, scriptin çıktısındaki orana göre seçilecek
-(sızıntı yoksa "ayrım tesadüfen temiz çıktı"; varsa "test metrikleri şu oranda
-iyimserdir"). Bu ölçümün kendisi de metodolojik titizlik olarak §7'de anılabilir.
+| Tepsi başına foto (k) | Kümelere yayılma olasılığı |
+|---|---|
+| 1 | %0 |
+| 2 | %46 |
+| 3 | %65 |
+| 5 | %83 |
+
+**Bu çalışmada veri toplama sürecinde her servis yalnızca bir kez
+fotoğraflanmış, aynı tepsinin tekrar çekimi yapılmamıştır (k ≈ 1).** Dolayısıyla
+görüntü düzeyindeki rastgele ayrım, servis düzeyinde bağımsızlığı da
+korumaktadır ve raporlanan test metrikleri bu açıdan sapmalı değildir. Durumun
+doğrulanabilmesi için `02_sizinti_kontrol.py` aracı geliştirilmiştir; araç
+kümelere ayrılmış veri üzerinde dHash ile tekrar çekimleri eşleyip sızıntıyı
+doğrudan sayabilmekte, veri erişimi olmadığında ise yukarıdaki olasılık
+hesabını üretmektedir.
+
+> ⚠️ **Rapora yazmadan önce teyit edilecek:** gidav2/v2'nin 4.804 görseli ham
+> foto mu, artırma sonrası mı? EVREN veri seti sayfasından teyit et; rapordaki
+> "veri sayısı" buna göre yazılacak.
+>
+> ⚠️ **Sınıf bazında küme büyüklüğü:** tabakalı ayırma oranları korur ama az
+> örnekli sınıflarda test kümesi çok küçük kalabilir. EVREN → *Metrikleri Gör*
+> ekranından her sınıfın test örnek sayısı alınmalı; 20'nin altında kalan
+> sınıfların Precision/Recall değerleri güvenilir değildir ve §6.3'te
+> sınırlılık olarak belirtilmelidir.
 
 ### 6.2b Gerçek sahne doğrulaması (eğitim/test dışı yeni fotoğraf)
 

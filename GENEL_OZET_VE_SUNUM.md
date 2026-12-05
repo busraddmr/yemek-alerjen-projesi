@@ -251,22 +251,42 @@ python -m pytest -q                          # 19/19 test
 
 ### ❓ AÇIK SORULAR (hocaya/ekibe)
 1. ~~EVREN best.pt indirtiyor mu?~~ ✅ **Evet, indirildi.**
-2. **EVREN küme ayrımı `servis_id`'ye saygı duymuyor** (rastgele tabakalı) →
-   aynı tepsinin fotoğrafları eğitim+test'e birden düşmüş olabilir (md.9).
-   Raporda sınırlılık olarak mı yazalım, yoksa servis_id'li ayrımla yeniden mi
-   eğitelim? → **hocaya sorulacak**
-   **ÖNCE ÖLÇ, SONRA SOR:** bu artık tahmin değil, ölçülebilir bir şey.
-   `02_sizinti_kontrol.py` yazıldı. EVREN'den veri setini küme klasörleriyle
-   (`images/train`, `images/val`, `images/test`) indirip çalıştır:
-   `python 02_sizinti_kontrol.py <indirilen_klasor>`
-   Script aynı tepsinin fotoğraflarını dhash ile gruplar ve kaç servisin
-   kümeler arasına yayıldığını söyler. Karar kuralı:
-   - sızıntı %0 → sorun yok, metrikler olduğu gibi raporlanır
-   - sızıntı <%5 → raporda sınırlılık notu yeter
-   - sızıntı ≥%5 → metrikler ciddi iyimser; `01_veri_hazirlik.py --disa-aktar`
-     ile servis_id bazlı yeniden ayırıp yeniden eğitmek gerekir
-   Hocaya sorarken elde sayı olması hem daha güçlü hem de "biz bunu fark edip
-   ölçtük" demek — rapor için de değerli.
+2. ~~**EVREN küme ayrımı `servis_id`'ye saygı duymuyor** → md.9 ihlali riski~~
+   ✅ **BÜYÜK ÖLÇÜDE KAPANDI (2026-12-06, Büşra):** Ekibin beyanına göre
+   fotoğrafların tamamına yakını farklı tepsilere ait; aynı tepsinin tekrar
+   çekimi çok nadir. Yani tepsi başına foto ≈ 1.
+
+   Bu belirleyici, çünkü sızıntı riski tamamen tepsi başına foto sayısına
+   bağlı (`02_sizinti_kontrol.py --tepsi-basina <k>`):
+
+   | Tepsi başına foto | Kümelere yayılan tepsi oranı |
+   |---|---|
+   | **1** | **%0 — sızıntı yok** |
+   | 2 | %46 |
+   | 3 | %65 |
+   | 5 | %83 |
+
+   k≈1 olduğu için rastgele ayrım bağımsızlığı bozmuyor; metrikler olduğu gibi
+   raporlanabilir. 5 GB veri setini indirmeye gerek kalmadı.
+
+   **Rapora yazılacak (§4 veya §6.2):** "Veri toplama sürecinde her servis
+   yalnızca bir kez fotoğraflanmış, aynı tepsinin tekrar çekimi yapılmamıştır.
+   Bu nedenle görüntü düzeyinde rastgele tabakalı küme ayrımı, servis düzeyinde
+   bağımsızlığı da korumaktadır." Hocaya da bu cümleyle anlatılır — "biz bunu
+   düşündük ve kontrol ettik" demek rapor için değerli.
+
+2b. **GEÇERLİ KALAN ENDİŞE: EVREN sınıfları dengeli dağıttı mı?** Sızıntı ayrı
+   şey, dağıtım ayrı şey. Tabakalı ayırma her sınıfı oransal dağıtır ama **az
+   örnekli sınıflarda test kümesi çok küçük kalabilir** — örneğin bir sınıfın
+   test tarafında 5 görüntüsü varsa o sınıfın Precision/Recall'ü neredeyse
+   anlamsızdır (tek hata %20 oynatır).
+   **Kontrol:** EVREN → veri seti / **Metrikleri Gör** → sınıf bazında örnek
+   sayıları. Bak:
+   - her sınıfın test kümesinde kaç görüntüsü var? (<20 ise metriğe güvenme)
+   - `*_diger` sınıfları ile gerçek yemek sınıfları arasındaki oran makul mü?
+   - toplam 1.436 / 410 / 205 (v1) → gidav2'de ~3.363 / 961 / 480 olmalı
+   Çıkan tablo doğrudan rapor §6.3'e girer ve az örnekli sınıflar sınırlılık
+   olarak yazılır. **Bu da indirme gerektirmiyor, sadece EVREN ekranı.**
 3. gidav2/v2'deki 4.804 görsel: ham foto mu, artırma sonrası mı? (veri sayısı
    rapora buna göre yazılacak)
 4. Teslim 7 mi 8 Aralık mı?

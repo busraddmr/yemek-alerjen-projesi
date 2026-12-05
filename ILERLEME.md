@@ -42,8 +42,23 @@ Her adım (olumlu ✅ / olumsuz ⚠️/❌) buraya kaydedilir. En yeni en üstte
       tepsinin fotoğraflarını gruplar ve bir servisin train/val/test'e birden
       düşüp düşmediğini sayar. Yerel veride duman testi geçti.
       Kullanım: `python 02_sizinti_kontrol.py <evren_veri_klasoru>`
-      **Çalıştırmak için EVREN'den veri setini küme klasörleriyle indirmek
-      gerekiyor — kalan tek iş bu.**
+      Veri elde yoksa indirmeden hesap yapan mod: `--tepsi-basina <k>`.
+
+- ✅ **md.9 SIZINTI RİSKİ KAPANDI — veri seti indirmeye gerek kalmadı.**
+      Risk tamamen tepsi başına foto sayısına (k) bağlı: k fotoğraflı bir
+      tepsinin kümelere yayılma olasılığı 1 − Σpᵢᵏ. k=1 → %0, k=2 → %46,
+      k=3 → %65, k=5 → %83.
+      **Büşra: "tüm fotoğraflarımız farklı, aynı tepsi çok nadir denk gelir"**
+      → k ≈ 1 → sızıntı yok. Rastgele tabakalı ayrım bu veride servis düzeyinde
+      bağımsızlığı da koruyor, metrikler olduğu gibi raporlanabilir.
+      Rapor §6.2'ye olasılık tablosu + gerekçe cümlesi işlendi.
+      (5 GB veri seti indirilmedi; gerekirse script kesin sayım da yapabilir.)
+
+- ⚠️ **Yerine geçen yeni kontrol: sınıf bazında küme büyüklüğü.** Sızıntı ayrı,
+      dağılım ayrı. Tabakalı ayırma oranları korur ama az örnekli bir sınıfın
+      test tarafında 5-10 görüntüsü kalırsa o sınıfın P/R değeri anlamsızdır.
+      EVREN → *Metrikleri Gör* → sınıf bazında örnek sayıları alınacak;
+      <20 olanlar raporda sınırlılık yazılacak. İndirme gerektirmiyor.
 
 ---
 

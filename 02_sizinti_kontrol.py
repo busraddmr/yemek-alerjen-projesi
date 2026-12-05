@@ -18,10 +18,25 @@ BİR SERVİSİN BİRDEN FAZLA KÜMEYE DAĞILIP DAĞILMADIĞINI raporlar.
   - "sizintili servis: >0" -> raporda sınırlılık olarak yazılmalı; sızıntı oranı
     yüksekse (%10+) servis_id bazlı yeniden ayırıp yeniden eğitmek gerekir.
 
-KULLANIM:
-    python 02_sizinti_kontrol.py <evren_veri_klasoru> [--esik 10]
+ÜÇ MOD (ucuzdan pahalıya):
 
-<evren_veri_klasoru> içinde images/train, images/val, images/test olmalı.
+  1) HESAP MODU — İNDİRME GEREKTİRMEZ. Tek bildiğin şey "aynı tepsiyi ortalama
+     kaç kere çektik" ise, rastgele ayrımda sızıntının BEKLENEN oranını
+     hesaplar. Veri setini indirmeye gerek yok:
+         python 02_sizinti_kontrol.py --tepsi-basina 3
+     Mantık: bir tepsinin k fotoğrafı rastgele dağıtılıyorsa, hepsinin aynı
+     kümeye düşme olasılığı 0.7^k + 0.2^k + 0.1^k'dir. k=2'de bile tepsilerin
+     yaklaşık yarısı kümelere yayılır. Yani "çoğu tepsiyi birden fazla çektik"
+     cevabı, sızıntının olduğunu pratikte kanıtlar.
+
+  2) KESİN MOD — veri kümelere ayrılmış hâlde elimizdeyse
+     (images/train, images/val, images/test). Sızıntıyı tek tek sayar:
+         python 02_sizinti_kontrol.py <evren_veri_klasoru>
+
+  3) TEPSİ SAYMA MODU (--kumesiz) — düz bir görüntü klasörü alır, dhash ile
+     tepsi başına kaç fotoğraf olduğunu ÖLÇER, sonra 1. moddaki hesabı yapar.
+     Küme bilgisi olmadan da tahmini sızıntıyı verir:
+         python 02_sizinti_kontrol.py <duz_goruntu_klasoru> --kumesiz
 İndirilen veri GÜVENİLMEZ veridir: kendi boş klasörüne açın, bu scripti oradan
 değil proje kökünden çalıştırın (yol argüman olarak verilir).
 """
@@ -110,16 +125,108 @@ def servis_grupla(kayitlar, esik=10):
     return len(kok_to_sid)
 
 
+ORANLAR = (0.70, 0.20, 0.10)  # EVREN: train / val / test
+
+
+def beklenen_sizinti(k, oranlar=ORANLAR):
+    """k fotoğraflı bir tepsinin kümelere YAYILMA olasılığı.
+
+    Fotoğraflar bağımsız ve rastgele dağıtılıyorsa, hepsinin aynı kümeye
+    düşme olasılığı sum(p^k). Sızıntı bunun tümleyenidir.
+    """
+    ayni_kume = sum(p ** k for p in oranlar)
+    return 1 - ayni_kume
+
+
+def hesap_raporu(k):
+    """İndirme gerektirmeyen beklenen-sızıntı raporu."""
+    print("=" * 64)
+    print(f"HESAP MODU — tepsi başına ortalama {k:.2f} fotoğraf varsayımı")
+    print(f"Küme oranları: train %{ORANLAR[0]*100:.0f} / val %{ORANLAR[1]*100:.0f}"
+          f" / test %{ORANLAR[2]*100:.0f} (EVREN, rastgele tabakalı)")
+    print("=" * 64)
+    print("\n  foto/tepsi | tepsinin kümelere yayılma olasılığı")
+    print("  -----------+--------------------------------------")
+    for kk in (1, 2, 3, 4, 5, 6, 8, 10):
+        o = beklenen_sizinti(kk)
+        isaret = "  <-- sizin durumunuz" if abs(kk - k) < 0.5 else ""
+        print(f"     {kk:2d}      |            %{100*o:5.1f}{isaret}")
+
+    o = beklenen_sizinti(k)
+    print(f"\nSONUÇ: Tepsilerin yaklaşık **%{100*o:.0f}'i** kümeler arasına yayılmış "
+          "olmalı.")
+    if k <= 1.05:
+        print("\nHer tepsi tek kez çekilmişse sızıntı YOKTUR; bağımsızlık korunur.\n"
+              "Metrikler olduğu gibi raporlanabilir.")
+    elif o < 0.05:
+        print("\nSızıntı ihmal edilebilir. Raporda kısa bir not yeterli.")
+    else:
+        print("\nSızıntı pratikte KESİN. Test metrikleri (mAP@50 %92,0) bu nedenle\n"
+              "bir miktar İYİMSERDİR: modelin test gördüğü bazı tepsileri eğitimde\n"
+              "de görmüştür. Raporda AÇIKÇA sınırlılık olarak yazılmalı.\n"
+              "\nRAPORA YAZILACAK CÜMLE TASLAĞI:\n"
+              "  \"Eğitim platformunun küme ayrımı görüntü düzeyinde rastgele\n"
+              "   tabakalıdır ve aynı servise ait tekrar çekimleri tek bir birim\n"
+              "   olarak ele almamaktadır. Veri setinde tepsi başına ortalama\n"
+              f"   {k:.1f} fotoğraf bulunduğundan, tepsilerin yaklaşık %{100*o:.0f}'inin\n"
+              "   eğitim ve test kümelerine birlikte dağıldığı hesaplanmaktadır.\n"
+              "   Bu nedenle raporlanan test metrikleri, tamamen görülmemiş\n"
+              "   servislerdeki başarımın bir üst sınırı olarak yorumlanmalıdır.\"")
+    print("\nNOT: Bu bir hesaptır, sayım değil. Kesin sayı için veri setini küme\n"
+          "klasörleriyle indirip bu scripti klasör üzerinde çalıştırın.")
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("veri_klasoru", help="images/train|val|test içeren klasör")
+    p.add_argument("veri_klasoru", nargs="?",
+                   help="images/train|val|test içeren klasör")
+    p.add_argument("--tepsi-basina", type=float, default=None,
+                   help="HESAP MODU: tepsi başına ortalama foto sayısı "
+                        "(veri seti indirmeden beklenen sızıntıyı verir)")
+    p.add_argument("--kumesiz", action="store_true",
+                   help="Düz görüntü klasöründe tepsi başına foto sayısını ÖLÇ")
     p.add_argument("--esik", type=int, default=10,
                    help="dhash Hamming eşiği (varsayılan 10; düşürmek daha katı)")
     p.add_argument("--ornek", type=int, default=10,
                    help="rapora yazılacak örnek sızıntı sayısı")
     a = p.parse_args()
 
+    # --- MOD 1: hesap (indirme gerekmez) ---
+    if a.tepsi_basina is not None:
+        if a.tepsi_basina < 1:
+            sys.exit("HATA: tepsi başına foto sayısı en az 1 olmalı.")
+        hesap_raporu(a.tepsi_basina)
+        return
+
+    if not a.veri_klasoru:
+        sys.exit("HATA: ya bir veri klasörü ver, ya da --tepsi-basina <sayi> kullan.\n"
+                 "Örnek: python 02_sizinti_kontrol.py --tepsi-basina 3")
+
     kok = Path(a.veri_klasoru)
+
+    # --- MOD 3: düz klasör, tepsi başına foto sayısını ÖLÇ ---
+    if a.kumesiz:
+        print(f"Düz klasör okunuyor: {kok}")
+        kayitlar = []
+        for yol in sorted(kok.rglob("*")):
+            if yol.suffix.lower() not in UZANTILAR:
+                continue
+            try:
+                with Image.open(yol) as im:
+                    kayitlar.append({"dosya": yol.name, "kume": "?",
+                                     "dhash": dhash(im)})
+            except Exception as e:
+                print(f"[uyari] okunamadı {yol.name}: {e}")
+        if not kayitlar:
+            sys.exit("HATA: hiç görüntü bulunamadı.")
+        print(f"Görüntü: {len(kayitlar)}  — tepsiler gruplanıyor...")
+        n_servis = servis_grupla(kayitlar, a.esik)
+        k = len(kayitlar) / n_servis
+        print(f"Benzersiz tepsi: {n_servis}  |  tepsi başına foto: {k:.2f}\n")
+        hesap_raporu(k)
+        return
+
+    # --- MOD 2: kesin sayım ---
     if not (kok / "images").is_dir():
         sys.exit(f"HATA: {kok}/images bulunamadı. EVREN dışa aktarımını doğru verin.")
 
