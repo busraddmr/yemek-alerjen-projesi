@@ -275,18 +275,29 @@ python -m pytest -q                          # 19/19 test
    bağımsızlığı da korumaktadır." Hocaya da bu cümleyle anlatılır — "biz bunu
    düşündük ve kontrol ettik" demek rapor için değerli.
 
-2b. **GEÇERLİ KALAN ENDİŞE: EVREN sınıfları dengeli dağıttı mı?** Sızıntı ayrı
-   şey, dağıtım ayrı şey. Tabakalı ayırma her sınıfı oransal dağıtır ama **az
-   örnekli sınıflarda test kümesi çok küçük kalabilir** — örneğin bir sınıfın
-   test tarafında 5 görüntüsü varsa o sınıfın Precision/Recall'ü neredeyse
-   anlamsızdır (tek hata %20 oynatır).
-   **Kontrol:** EVREN → veri seti / **Metrikleri Gör** → sınıf bazında örnek
-   sayıları. Bak:
-   - her sınıfın test kümesinde kaç görüntüsü var? (<20 ise metriğe güvenme)
-   - `*_diger` sınıfları ile gerçek yemek sınıfları arasındaki oran makul mü?
-   - toplam 1.436 / 410 / 205 (v1) → gidav2'de ~3.363 / 961 / 480 olmalı
-   Çıkan tablo doğrudan rapor §6.3'e girer ve az örnekli sınıflar sınırlılık
-   olarak yazılır. **Bu da indirme gerektirmiyor, sadece EVREN ekranı.**
+2b. 🔴 **YENİ VE EN ÖNEMLİ AÇIK KONU: `yardimci_yemek_diger` sınıfı çalışmıyor.**
+   Sınıf bazlı metriklere göre 14 sınıfın 12'si %95-100 bandında, ama bu sınıfta
+   **Kesinlik %100 / AP@50 ≈ %8 / Duyarlılık ≈ 0** — model bu sınıfı neredeyse
+   hiç tahmin etmiyor. (`yan_urun_diger` de şüpheli, teyit edilecek.)
+
+   **Neden kritik:** "diğer" sınıfları sistemin emniyet supabı. Tanınmayan yemek
+   "diğer"e düşüp `kategori_belirsiz` üretmeli (md.9). Bu sınıf çalışmayınca
+   bilinmeyen bir garnitür "pilav"/"bulgur" diye etiketlenir →
+   **glütenli tanımsız bir yemek "pilav" sayılıp uyarı hiç çıkmayabilir.**
+
+   **Kısmi tesellimiz var:** τ1=0,60 eşiği zaten düşük güvenli tespitleri
+   `kategori_belirsiz`e çeviriyor, yani ikinci bir savunma hattı mevcut.
+   Rapor §6.2c'de hem sorun hem bu telafi yazıldı.
+
+   **Yapılacak:** (a) karışıklık matrisinden hangi sınıfa karıştığını bul,
+   (b) o iki çubuğun kesin değerlerini al (fareyle üzerine gel),
+   (c) bu sınıfın eğitim örneği sayısını kontrol et — muhtemelen çok az.
+
+2c. **Sınıf bazında test kümesi büyüklüğü** — az örnekli sınıflarda P/R
+   güvenilmez (test tarafında 5 görüntü varsa tek hata %20 oynatır).
+   EVREN → **Metrikleri Gör** → sınıf başına örnek sayısı; <20 olanlar raporda
+   sınırlılık yazılacak. Toplam 1.436/410/205 (v1) → gidav2'de ~3.363/961/480.
+   **İndirme gerektirmiyor, sadece EVREN ekranı.**
 3. gidav2/v2'deki 4.804 görsel: ham foto mu, artırma sonrası mı? (veri sayısı
    rapora buna göre yazılacak)
 4. Teslim 7 mi 8 Aralık mı?

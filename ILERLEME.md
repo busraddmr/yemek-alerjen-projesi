@@ -44,6 +44,29 @@ Her adım (olumlu ✅ / olumsuz ⚠️/❌) buraya kaydedilir. En yeni en üstte
       Kullanım: `python 02_sizinti_kontrol.py <evren_veri_klasoru>`
       Veri elde yoksa indirmeden hesap yapan mod: `--tepsi-basina <k>`.
 
+- 🔴 **SINIF BAZLI METRİKLER GELDİ — `yardimci_yemek_diger` ÇÖKMÜŞ.**
+      EVREN "Sınıf Bazlı Performans" grafiğine göre 14 sınıfın 12'si dört
+      metrikte de %95-100 bandında. Ama:
+      - **`yardimci_yemek_diger`: Kesinlik %100, AP@50 ≈ %8, Duyarlılık ve F1
+        ≈ 0.** Model bu sınıfı pratikte hiç tahmin etmiyor.
+      - `yan_urun_diger` satırında da benzer kısa çubuk var (teyit edilecek).
+      **NEDEN ÖNEMLİ (güvenlik):** "diğer" sınıfları bu projenin emniyet
+      supabı. Tanınmayan yemek "diğer"e düşüp `kategori_belirsiz` üretmeli
+      (md.9). Gerçek tepsi testinde köfte tam böyle davrandı çünkü
+      `ana_yemek_diger` sağlıklı. Ama `yardimci_yemek_diger` çalışmıyorsa
+      **bilinmeyen bir garnitür "pilav"/"bulgur" diye etiketlenir** →
+      ya olmayan glüten uyarısı verilir, ya da (tehlikelisi) glütenli
+      bilinmeyen yemek "pilav" sayılıp **uyarı hiç çıkmaz.**
+      **Yapılacak:** karışıklık matrisinden hangi sınıfa karıştığı bulunacak;
+      muhtemel neden eğitim setinde bu sınıfın çok az örneği olması.
+      Raporda sınırlılık olarak MUTLAKA yazılacak (§6.3 + §7).
+
+- ✅ **Eğitim parametreleri teyit edildi (EVREN Model Kartı):** yolov8m,
+      4× H200, 100 epoch, batch -1 (otomatik), 640 px, **0,7 GPU-saat**.
+      Metrikler: mAP@50 0,9204 | mAP@50-95 0,6861 | Kesinlik 0,9732 |
+      Duyarlılık 0,9073 | **F1 0,9045** | En iyi epoch 100.
+      (F1 0,9045 → %90,5; rozetteki %93,9'un türetilmiş olduğu kesinleşti.)
+
 - ⚠️→✅ **F1 rakamı düzeltildi: %93,9 değil %90,5.** EVREN'in üst rozetindeki
       F1 %93,9, ekrandaki P ve R'den hesaplanan harmonik ortalama
       (2·0,973·0,907/(0,973+0,907)); Metrikler sayfasındaki F1 kartı ise

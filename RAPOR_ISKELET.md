@@ -167,10 +167,47 @@ dosyasından okunmakta, sınıf kümesi uyuşmazsa sunucu başlatılmamaktadır
 doğruluğu kadar **sınıf haritasının doğruluğunun** da güvenlik kritik olduğunu
 göstermektedir.
 
+### 6.2c Sınıf bazında başarım — ve bir başarısızlık
+
+Sınıf bazlı değerlendirmede 14 sınıfın 12'si dört metrikte de %95–100 bandında
+yer almıştır; özellikle karışması beklenen pilav↔bulgur ve kadayıf↔baklava
+çiftlerinde belirgin bir bozulma gözlenmemiştir.
+
+Buna karşılık **`yardimci_yemek_diger` sınıfı başarısız olmuştur**: Kesinlik
+%100 iken AP@50 yaklaşık %8, Duyarlılık ve F1 ise sıfıra yakındır. Bu profil,
+modelin bu sınıfı neredeyse hiç tahmin etmediğini, ettiği nadir durumlarda ise
+doğru olduğunu gösterir. (Tam değerler ve karıştığı sınıflar karışıklık
+matrisinden alınacaktır.)
+
+**Bu bulgunun güvenlik açısından önemi.** "Diğer" sınıfları bu sistemde yalnızca
+bir sınıflandırma kolaylığı değil, emniyet mekanizmasıdır: tanımlı olmayan bir
+yemeğin ilgili kategorinin "diğer" sınıfına düşmesi, sistemin yemek adı
+üretmeden `kategori_belirsiz` durumuna geçmesini ve alerjen türetmemesini
+sağlar (md.9). Nitekim gerçek sahne denemesinde tanımlı olmayan ana yemek,
+`ana_yemek_diger` üzerinden doğru biçimde `kategori_belirsiz` üretmiştir.
+
+`yardimci_yemek_diger` çalışmadığında ise tanımlı olmayan bir garnitür, en
+yakın tanımlı sınıfa (pilav, bulgur veya makarna) atanacaktır. Bunun iki
+sonucu vardır: (i) bulunmayan bir alerjenin bildirilmesi, (ii) **glüten içeren
+tanımsız bir yemeğin "pilav" olarak sınıflandırılması ve uyarının hiç
+üretilmemesi.** İkincisi, sistemin güvenlik tasarımı açısından kabul edilemez
+bir hata türüdür ve raporda açıkça sınırlılık olarak belirtilmektedir.
+
+**Olası neden ve çözüm önerisi:** "diğer" sınıflarının eğitim kümesindeki örnek
+sayısı, tanımlı yemek sınıflarına kıyasla düşüktür; ayrıca bu sınıf görsel
+olarak homojen değildir (farklı yemekleri tek etiket altında toplar). Çözüm
+olarak (a) bu sınıfa hedefli veri toplanması, (b) sınıf ağırlıklandırma, veya
+(c) tanınmayan yemeklerin sınıflandırıcı yerine güven eşiği üzerinden
+yakalanması (τ1 altındaki tespitlerin zaten `kategori_belirsiz` üretmesi)
+değerlendirilebilir. (c) seçeneği sistemde hâlihazırda mevcuttur ve bu
+başarısızlığın etkisini kısmen telafi etmektedir.
+
 ### 6.3 Doldurulacaklar
-- Sınıf bazında Precision/Recall/F1 → EVREN → ilgili eğitim → **Metrikleri Gör**.
-- mAP@50-95 → aynı ekran.
-- Karışıklık matrisi; özellikle pilav↔bulgur ve kadayıf↔baklava.
+- `yardimci_yemek_diger` ve `yan_urun_diger` için KESİN sayılar (EVREN'de ilgili
+  çubuğun üzerine gelince çıkan değerler) → yukarıdaki §6.2c'ye yazılacak.
+- Karışıklık matrisi; `yardimci_yemek_diger` hangi sınıfa karışıyor?
+  Ayrıca pilav↔bulgur ve kadayıf↔baklava kontrol edilecek.
+- Sınıf bazında test kümesi örnek sayıları (az örnekli sınıflar sınırlılık).
 - **Eşik grafiği (md.11):** τ1/τ2/δ taramasının eğrisi + seçilen nokta gerekçesi
   (`esik_tarama.py` çıktısı).
 - Görsel çıktılar: örnek tepsi → kutulu tahmin → ekran kartı (başarılı + başarısız
