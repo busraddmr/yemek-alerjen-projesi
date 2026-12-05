@@ -44,22 +44,35 @@ Her adım (olumlu ✅ / olumsuz ⚠️/❌) buraya kaydedilir. En yeni en üstte
       Kullanım: `python 02_sizinti_kontrol.py <evren_veri_klasoru>`
       Veri elde yoksa indirmeden hesap yapan mod: `--tepsi-basina <k>`.
 
-- 🔴 **SINIF BAZLI METRİKLER GELDİ — `yardimci_yemek_diger` ÇÖKMÜŞ.**
-      EVREN "Sınıf Bazlı Performans" grafiğine göre 14 sınıfın 12'si dört
-      metrikte de %95-100 bandında. Ama:
-      - **`yardimci_yemek_diger`: Kesinlik %100, AP@50 ≈ %8, Duyarlılık ve F1
-        ≈ 0.** Model bu sınıfı pratikte hiç tahmin etmiyor.
-      - `yan_urun_diger` satırında da benzer kısa çubuk var (teyit edilecek).
-      **NEDEN ÖNEMLİ (güvenlik):** "diğer" sınıfları bu projenin emniyet
-      supabı. Tanınmayan yemek "diğer"e düşüp `kategori_belirsiz` üretmeli
-      (md.9). Gerçek tepsi testinde köfte tam böyle davrandı çünkü
-      `ana_yemek_diger` sağlıklı. Ama `yardimci_yemek_diger` çalışmıyorsa
-      **bilinmeyen bir garnitür "pilav"/"bulgur" diye etiketlenir** →
-      ya olmayan glüten uyarısı verilir, ya da (tehlikelisi) glütenli
-      bilinmeyen yemek "pilav" sayılıp **uyarı hiç çıkmaz.**
-      **Yapılacak:** karışıklık matrisinden hangi sınıfa karıştığı bulunacak;
-      muhtemel neden eğitim setinde bu sınıfın çok az örneği olması.
-      Raporda sınırlılık olarak MUTLAKA yazılacak (§6.3 + §7).
+- 🔴 **KARIŞIKLIK MATRİSİ ÇÖZÜLDÜ — asıl sorun bezelye.**
+      Matristen sınıf bazlı Recall/Precision + örnek sayıları çıkarıldı
+      (toplam 3.203 etiketli nesne). Tablo rapor §6.2c'ye işlendi.
+
+      **İyi haber:** 50+ örneği olan 9 sınıfın hepsi Recall %94,3-100,
+      Precision %94,3-98,8. Korkulan pilav↔bulgur ve kadayıf↔baklava
+      karışması YOK; hataların çoğu sınıflar arası değil arka planla.
+
+      **Recall %0 olan üç sınıf:**
+      - `yardimci_yemek_diger` — 2 örnek. Büşra: "normal, 10 foto falan vardı".
+        Doğru, 2 örnekle metrik anlamsız. KAPANDI.
+      - `ana_yemek_diger` — 6 örnek. Aynı durum. (Not: gerçek tepsi testimizde
+        bu sınıf %88,4 ile ÇALIŞTI, yani model yapabiliyor.)
+      - 🔴 **`ana_yemek_bezelye` — 4 örnek, Recall %0. BU FARKLI.**
+        Bezelye tanımlı bir ana yemek: `yemekler.json`'da reçetesi var, alerjen
+        türetimi yazılmış. Yani sistem bezelyeyi tanımak ÜZERE tasarlanmış ama
+        modelde karşılığı yok. Sunumda tepside bezelye çıkarsa bulamayacak.
+        Güvenlik açısından tehlikeli değil (yanlış bilgi vermiyor,
+        `kategori_belirsiz`e düşüyor) ama İŞLEVSEL EKSİK.
+        Sebep: veri toplamada bezelye yetersiz temsil edilmiş.
+
+      **Çelişki notu:** çubuk grafik bu sınıfları %95-100 gösteriyor, matris
+      %0 diyor. Açıklama: AP@50 tüm güven eşiklerini tarar, matris sabit
+      eşikte (genelde 0,25) hesaplanır. Model bunları muhtemelen DÜŞÜK güvenle
+      buluyor. Bizim τ1=0,60 ile zaten `kategori_belirsiz`e düşerler.
+
+      **Sınıf dengesizliği:** `yan_urun_diger` tek başına etiketlerin %38'i
+      (1.220/3.203). Genel mAP %92,0'yi büyük ölçüde bu sınıf taşıyor —
+      raporda belirtildi.
 
 - ✅ **Eğitim parametreleri teyit edildi (EVREN Model Kartı):** yolov8m,
       4× H200, 100 epoch, batch -1 (otomatik), 640 px, **0,7 GPU-saat**.

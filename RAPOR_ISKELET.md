@@ -167,19 +167,63 @@ dosyasından okunmakta, sınıf kümesi uyuşmazsa sunucu başlatılmamaktadır
 doğruluğu kadar **sınıf haritasının doğruluğunun** da güvenlik kritik olduğunu
 göstermektedir.
 
-### 6.2c Sınıf bazında başarım — ve bir başarısızlık
+### 6.2c Sınıf bazında başarım — karışıklık matrisinden türetilmiş
 
-Sınıf bazlı değerlendirmede 14 sınıfın 12'si dört metrikte de %95–100 bandında
-yer almıştır; özellikle karışması beklenen pilav↔bulgur ve kadayıf↔baklava
-çiftlerinde belirgin bir bozulma gözlenmemiştir.
+Karışıklık matrisinden sınıf bazında Duyarlılık (Recall) ve Kesinlik
+(Precision) değerleri ile sınıfların doğrulama kümesindeki örnek sayıları
+aşağıda verilmiştir (toplam 3.203 etiketli nesne):
 
-Buna karşılık **`yardimci_yemek_diger` sınıfı başarısız olmuştur**: Kesinlik
-%100 iken AP@50 yaklaşık %8, Duyarlılık ve F1 ise sıfıra yakındır. Bu profil,
-modelin bu sınıfı neredeyse hiç tahmin etmediğini, ettiği nadir durumlarda ise
-doğru olduğunu gösterir. (Tam değerler ve karıştığı sınıflar karışıklık
-matrisinden alınacaktır.)
+| Sınıf | Örnek | Duyarlılık | Kesinlik |
+|---|---|---|---|
+| ana_yemek_et_doner | 86 | %100 | %97,7 |
+| ana_yemek_fasulye | 98 | %100 | %96,1 |
+| ana_yemek_bezelye | **4** | **%0** | — |
+| ana_yemek_diger | **6** | **%0** | — |
+| corba_diger | 443 | %98,6 | %98,0 |
+| tatli_baklava | 190 | %98,4 | %94,9 |
+| tatli_kadayif | 171 | %98,8 | %98,8 |
+| tatli_puding | 96 | %97,9 | %96,9 |
+| tatli_diger | 247 | %94,3 | %94,3 |
+| yan_urun_diger | **1.220** | %96,8 | %95,2 |
+| yardimci_yemek_pilav | 233 | %99,1 | %97,9 |
+| yardimci_yemek_makarna | 234 | %99,1 | %97,9 |
+| yardimci_yemek_bulgur | 173 | %97,7 | %96,0 |
+| yardimci_yemek_diger | **2** | **%0** | %0 |
 
-**Bu bulgunun güvenlik açısından önemi.** "Diğer" sınıfları bu sistemde yalnızca
+**Sınıf dengesizliği.** Örnek sayıları sınıflar arasında aşırı dengesizdir:
+`yan_urun_diger` tek başına tüm etiketlerin %38'ini oluştururken, üç sınıf
+(`ana_yemek_bezelye`, `ana_yemek_diger`, `yardimci_yemek_diger`) toplamda 12
+örnekle temsil edilmektedir. Bu nedenle genel mAP değeri büyük ölçüde çok
+örnekli sınıfların başarımını yansıtmakta, az örnekli sınıfların durumunu
+gizlemektedir. Raporlanan %92,0'lik mAP@50 bu kısıt altında okunmalıdır.
+
+**Yeterli örneğe sahip sınıflarda başarım yüksektir:** 50'den fazla örneği olan
+dokuz sınıfın tamamında Duyarlılık %94,3–%100, Kesinlik %94,3–%98,8 aralığında
+kalmıştır. Beklenen karışmalar (pilav↔bulgur, kadayıf↔baklava) gözlenmemiştir;
+matristeki hataların büyük kısmı sınıflar arası karışma değil, arka plan ile
+karışmadır (ör. `yan_urun_diger` için 35 kaçırma, 49 yanlış pozitif).
+
+**Az örnekli üç sınıfta Duyarlılık sıfırdır.** `yardimci_yemek_diger` (2 örnek)
+ve `ana_yemek_diger` (6 örnek) için bu sonuç örnek sayısının değerlendirme için
+yetersiz olmasından kaynaklanmaktadır ve metrik olarak yorumlanabilir
+değildir. Ancak **`ana_yemek_bezelye` (4 örnek) tanımlı bir ana yemektir**;
+reçetesi ve alerjen türetimi sistemde mevcuttur. Model bu yemeği doğrulama
+kümesinde tespit edememiştir; dolayısıyla sistem bezelye içeren bir tepside
+yemek adı üretemeyecek, tespit `kategori_belirsiz` durumuna düşecektir. Bu,
+güvenlik açısından hatalı bir uyarı üretmekten iyidir (sistem yanlış bilgi
+vermez), fakat işlevsel bir eksikliktir ve veri toplama aşamasında bu yemeğin
+yetersiz temsil edilmesinden kaynaklanmaktadır.
+
+> **Not — iki ölçümün farkı.** Sınıf bazlı çubuk grafikte bu sınıflar yüksek
+> AP@50 ile görünmektedir. Bunun nedeni AP@50'nin tüm güven eşikleri üzerinden
+> integral alması, karışıklık matrisinin ise sabit bir güven eşiğinde (tipik
+> olarak 0,25) hesaplanmasıdır. Model bu sınıfları muhtemelen düşük güvenle
+> tespit etmektedir. Sistemin τ1 = 0,60 eşiği göz önüne alındığında, pratikte
+> bu tespitler yemek adı üretmeyecektir.
+
+### 6.2d "Diğer" sınıflarının güvenlik rolü
+
+"Diğer" sınıfları bu sistemde yalnızca
 bir sınıflandırma kolaylığı değil, emniyet mekanizmasıdır: tanımlı olmayan bir
 yemeğin ilgili kategorinin "diğer" sınıfına düşmesi, sistemin yemek adı
 üretmeden `kategori_belirsiz` durumuna geçmesini ve alerjen türetmemesini
@@ -203,11 +247,12 @@ değerlendirilebilir. (c) seçeneği sistemde hâlihazırda mevcuttur ve bu
 başarısızlığın etkisini kısmen telafi etmektedir.
 
 ### 6.3 Doldurulacaklar
-- `yardimci_yemek_diger` ve `yan_urun_diger` için KESİN sayılar (EVREN'de ilgili
-  çubuğun üzerine gelince çıkan değerler) → yukarıdaki §6.2c'ye yazılacak.
-- Karışıklık matrisi; `yardimci_yemek_diger` hangi sınıfa karışıyor?
-  Ayrıca pilav↔bulgur ve kadayıf↔baklava kontrol edilecek.
-- Sınıf bazında test kümesi örnek sayıları (az örnekli sınıflar sınırlılık).
+- Bezelye ile gerçek bir tepsi fotoğrafı çekilip sistemde denenmeli: model
+  gerçekten bulamıyor mu, yoksa düşük güvenle mi buluyor? (§6.2c notu)
+- `yardimci_yemek_diger` ve `ana_yemek_diger` çubuklarının EVREN'deki kesin
+  AP@50 değerleri (fareyle üzerine gelince çıkar) — §6.2c notunu doğrulamak için.
+- gidav2/v2'deki 4.804 görsel ile matristeki 3.203 etiketli nesne arasındaki
+  ilişki: görsel sayısı mı, nesne sayısı mı, artırma dahil mi?
 - **Eşik grafiği (md.11):** τ1/τ2/δ taramasının eğrisi + seçilen nokta gerekçesi
   (`esik_tarama.py` çıktısı).
 - Görsel çıktılar: örnek tepsi → kutulu tahmin → ekran kartı (başarılı + başarısız

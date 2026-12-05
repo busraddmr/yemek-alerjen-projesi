@@ -275,29 +275,26 @@ python -m pytest -q                          # 19/19 test
    bağımsızlığı da korumaktadır." Hocaya da bu cümleyle anlatılır — "biz bunu
    düşündük ve kontrol ettik" demek rapor için değerli.
 
-2b. 🔴 **YENİ VE EN ÖNEMLİ AÇIK KONU: `yardimci_yemek_diger` sınıfı çalışmıyor.**
-   Sınıf bazlı metriklere göre 14 sınıfın 12'si %95-100 bandında, ama bu sınıfta
-   **Kesinlik %100 / AP@50 ≈ %8 / Duyarlılık ≈ 0** — model bu sınıfı neredeyse
-   hiç tahmin etmiyor. (`yan_urun_diger` de şüpheli, teyit edilecek.)
+2b. 🔴 **BEZELYE MODELDE YOK.** Karışıklık matrisi çözüldü (tablo rapor §6.2c).
+   50+ örneği olan 9 sınıf mükemmel (Recall %94,3-100). Ama üç sınıfta
+   Recall %0: `yardimci_yemek_diger` (2 örnek), `ana_yemek_diger` (6 örnek) —
+   bunlar örnek yetersizliği, sorun değil. **`ana_yemek_bezelye` ise 4 örnek
+   ve bu farklı:** bezelye tanımlı bir ana yemek, `yemekler.json`'da reçetesi
+   ve alerjen türetimi var. Sistem onu tanımak üzere tasarlanmış ama modelde
+   karşılığı yok.
+   - Tehlikeli DEĞİL: yanlış bilgi vermiyor, `kategori_belirsiz`e düşüyor.
+   - Ama **sunumda tepside bezelye çıkarsa bulamaz.**
+   - **Demo kararı:** ya bezelyesiz tepsi seç, ya da "bu sınıfta verimiz
+     yetersizdi, sistem bunu bilerek sessiz kalıyor" diye anlat. İkincisi
+     aslında güçlü bir savunma — tasarımın doğru çalıştığını gösterir.
+   - Önce test et: bezelyeli bir tepsi fotoğrafı çekip sistemde dene.
 
-   **Neden kritik:** "diğer" sınıfları sistemin emniyet supabı. Tanınmayan yemek
-   "diğer"e düşüp `kategori_belirsiz` üretmeli (md.9). Bu sınıf çalışmayınca
-   bilinmeyen bir garnitür "pilav"/"bulgur" diye etiketlenir →
-   **glütenli tanımsız bir yemek "pilav" sayılıp uyarı hiç çıkmayabilir.**
-
-   **Kısmi tesellimiz var:** τ1=0,60 eşiği zaten düşük güvenli tespitleri
-   `kategori_belirsiz`e çeviriyor, yani ikinci bir savunma hattı mevcut.
-   Rapor §6.2c'de hem sorun hem bu telafi yazıldı.
-
-   **Yapılacak:** (a) karışıklık matrisinden hangi sınıfa karıştığını bul,
-   (b) o iki çubuğun kesin değerlerini al (fareyle üzerine gel),
-   (c) bu sınıfın eğitim örneği sayısını kontrol et — muhtemelen çok az.
-
-2c. **Sınıf bazında test kümesi büyüklüğü** — az örnekli sınıflarda P/R
-   güvenilmez (test tarafında 5 görüntü varsa tek hata %20 oynatır).
-   EVREN → **Metrikleri Gör** → sınıf başına örnek sayısı; <20 olanlar raporda
-   sınırlılık yazılacak. Toplam 1.436/410/205 (v1) → gidav2'de ~3.363/961/480.
-   **İndirme gerektirmiyor, sadece EVREN ekranı.**
+2c. **Sınıf dengesizliği raporda belirtilmeli.** `yan_urun_diger` tek başına
+   tüm etiketlerin %38'i (1.220/3.203). Genel mAP %92,0'yi büyük ölçüde bu
+   sınıf taşıyor; az örnekli sınıfların durumunu gizliyor.
+   Ayrıca: matriste 3.203 etiketli nesne var ama veri seti "4.804 görsel"
+   diyor — bu sayıların ilişkisi netleştirilmeli (görsel mi nesne mi, artırma
+   dahil mi?).
 3. gidav2/v2'deki 4.804 görsel: ham foto mu, artırma sonrası mı? (veri sayısı
    rapora buna göre yazılacak)
 4. Teslim 7 mi 8 Aralık mı?
