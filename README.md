@@ -3,8 +3,28 @@
 BIM Makine Görmesi Projesi — İstanbul Sabahattin Zaim Üniversitesi
 Öğretim Üyesi: Hasibe Büşra Aytekin
 
-Tepsi fotoğrafından yemekleri tanıyan (YOLO11), tanınan yemeği reçete
+Tepsi fotoğrafından yemekleri tanıyan (YOLOv8m), tanınan yemeği reçete
 veritabanıyla eşleştiren ve malzemeden **alerjen türeten** bir mobil sistem.
+
+## Model
+
+`best.pt` — EVREN platformunda eğitildi (2026-12-04), 14 sınıf, 640 px.
+
+| Metrik | Değer |
+|--------|-------|
+| mAP@50 | **%92,0** |
+| mAP@50-95 | %68,6 |
+| Precision | %97,3 |
+| Recall | %90,7 |
+| F1 | %93,9 |
+
+3 deneme yapıldı; seçilen: YOLOv8m / 100 epoch / orta artırma. Karşılaştırma
+tablosu ve yorumu `RAPOR_ISKELET.md` §6'da.
+
+> ⚠️ **Sınıf sırası uyarısı.** EVREN sınıfları ALFABETİK sıralar; `siniflar.txt`
+> içindeki sıra farklıdır. Bu yüzden `YoloModel` sınıf adlarını **ağırlık
+> dosyasından** okur, `siniflar.txt`'den değil. Yeni bir ağırlık koyarken bu
+> kurala dokunmayın — yanlış sıra = yanlış yemek = **yanlış alerjen uyarısı**.
 
 ## Klasör yapısı
 
@@ -15,6 +35,7 @@ yemek_proje/
 │   ├── icerik_alerjen.json     # malzeme -> alerjen grubu (bir kez yazılır)
 │   └── yemekler.json           # yemek -> malzeme listesi + kaynaklar (Esma doldurur)
 ├── alerjen_hesapla.py          # malzemeden alerjen türetir + eksikleri raporlar
+├── best.pt                     # eğitilmiş YOLOv8m ağırlığı (45 MB, EVREN)
 ├── sunucu/
 │   ├── main.py                 # FastAPI çıkarım sunucusu (/analiz /saglik /alerjen-db)
 │   └── model.py                # SahteModel + YoloModel (best.pt gelince otomatik)
@@ -23,7 +44,7 @@ yemek_proje/
 ├── egitim_colab.py             # YEDEK Colab eğitimi (EVREN best.pt vermezse)
 ├── siniflar.txt                # 14 sınıf (EVREN sırası)
 ├── mobil/                      # Flutter uygulaması (lib/, pubspec, README)
-├── tests/                      # pytest: alerjen + sunucu doğruluğu
+├── tests/                      # pytest: alerjen + sunucu + sınıf haritası (24 test)
 ├── API_SOZLESMESI.md           # mobil <-> sunucu JSON formatı
 ├── ETIKETLEME_KILAVUZU.md      # ekip için etiketleme kuralları
 ├── RAPOR_ISKELET.md            # Esma: rapor bölümleri
@@ -63,7 +84,11 @@ python -m pytest -q
 
 - [x] Alerjen veritabanı iskeleti (bu klasör)
 - [x] Alerjen türetme kodu
-- [x] FastAPI sunucu iskeleti (sahte model)
-- [ ] Esma: `yemekler.json`'da her yemek için 2 kaynak + `dogrulandi: true`
-- [ ] Eğitilmiş `best.pt` ağırlığı (etiketleme + eğitim bitince)
-- [ ] Flutter uygulaması
+- [x] FastAPI sunucu (sahte model + gerçek model)
+- [x] Esma: `yemekler.json`'da her yemek için 2 kaynak + `dogrulandi: true`
+- [x] Eğitilmiş `best.pt` ağırlığı (EVREN, mAP@50 %92,0)
+- [x] Flutter uygulaması (kod hazır)
+- [x] 24/24 test geçiyor
+- [ ] Gerçek tepsi fotoğrafıyla uçtan uca doğrulama (demo öncesi ŞART)
+- [ ] `esik_tarama.py` ile τ1/τ2/δ'nın gerçek doğrulama kümesinde taranması
+- [ ] Rapor PDF (RAPOR_ISKELET.md doldurulacak)

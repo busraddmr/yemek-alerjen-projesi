@@ -1,8 +1,25 @@
 # -*- coding: utf-8 -*-
-"""Sunucu uç noktaları + durum mantığı testleri (sahte model ile)."""
+"""Sunucu uç noktaları + durum mantığı testleri.
+
+Bu testler EŞİK MANTIĞINI sınar (tanindi/kararsiz/kategori_belirsiz/taninamadi),
+modelin tanıma başarısını değil. Bu yüzden best.pt kurulu olsa bile bilerek
+SahteModel'e sabitlenirler: sabit tespitlerle 4 durumun hepsi deterministik
+üretilir. Gerçek modelin doğruluğu EVREN metrikleriyle ölçülür.
+"""
 import pytest
 from fastapi.testclient import TestClient
+
+import sunucu.main as sm
+from sunucu.model import SahteModel
 from sunucu.main import app
+
+
+@pytest.fixture(autouse=True)
+def sahte_modele_sabitle(monkeypatch):
+    sahte = SahteModel()
+    monkeypatch.setattr(sm, "MODEL", sahte)
+    monkeypatch.setattr(sm, "SINIFLAR", sahte.siniflar)
+
 
 istemci = TestClient(app)
 

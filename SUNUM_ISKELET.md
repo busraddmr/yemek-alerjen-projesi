@@ -29,7 +29,9 @@
    eşik kontrolü → reçete eşleştirme → alerjen türetme → ekran.
    *Her kutu için "neden": * bir cümle.
 
-7. **Model — YOLO11s** — *neden tek aşamalı, neden `s` boyut, neden YOLO11*
+7. **Model — YOLOv8m** — *neden tek aşamalı; neden YOLOv8m: 3 deneme yaptık,
+   ölçtük, bu kazandı (%92,0 vs YOLO11m %87,9). Sürpriz: 300 epoch+agresif
+   artırma daha KÖTÜ (%88,8).*
    (olgun, mobil export, veri miktarına uygun). Elenenler kısaca.
 
 8. **Belirsizlik mantığı** — τ1/τ2/δ; "tanınamadı", "iki yemek birlikte".

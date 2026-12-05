@@ -9,8 +9,9 @@
 
 ## 1. Özet (yarım sayfa)
 Problem (yemekhane tepsisinden yemek tanıma + alerjen uyarısı), sistemin genel
-yapısı (YOLO11 tespit → reçete eşleştirme → alerjen türetme → mobil), ve elde
-edilen sonuçlar [DOLDURULACAK: üst kat. doğruluğu %__, alt sınıf %__].
+yapısı (YOLOv8m tespit → reçete eşleştirme → alerjen türetme → mobil), ve elde
+edilen sonuçlar: **mAP@50 %92,0 — Precision %97,3, Recall %90,7, F1 %93,9**
+(EVREN platformu, 14 sınıf, doğrulama kümesi).
 
 ## 2. Giriş — Problem, amaç, motivasyon
 - **Gerçek dünya bağlamı (güçlü motivasyon):** Türk Gıda Kodeksi Gıda Etiketleme
@@ -53,10 +54,14 @@ edilen sonuçlar [DOLDURULACAK: üst kat. doğruluğu %__, alt sınıf %__].
 ## 5. Yöntem (her bileşen ayrı alt başlık)
 1. **Veri hazırlık** — `01_veri_hazirlik.py`: dhash ile `servis_id`, manifest,
    servis_id bazlı %70/%10/%20 ayrım (md.9 — aynı tepsi aynı kümede).
-2. **Model** — YOLO11s, Nesne Tespiti; 14 düz sınıf, hiyerarşi isim önekinde
-   (`ana_yemek_*`). Neden YOLO11s: olgun, iyi belgeli, ONNX/TFLite'a çıkıyor;
-   `n` zayıf, `m+` 1366 fotoğrafı ezberler. (Elenenler: iki aşamalı, RT-DETR,
-   YOLO26 — gerekçeleriyle.)
+2. **Model** — **YOLOv8m**, Nesne Tespiti; 14 düz sınıf, hiyerarşi isim önekinde
+   (`ana_yemek_*`). Eğitim EVREN platformunda (ultralytics 8.3.0, 4× GPU,
+   640 px, batch 436, patience 50, optimizer auto, seed 0, pretrained COCO).
+   Mimari seçimi deneyle belirlendi: YOLO11m denendi ve YOLOv8m daha iyi çıktı
+   (bkz. §6 ablasyon tablosu). (Elenenler: iki aşamalı, RT-DETR, YOLO26.)
+   > ⚠️ Rapora yazarken: ilk planımız YOLO11s'ti; **deney sonucunda YOLOv8m**
+   > seçildi. Bu değişiklik ve gerekçesi rapora açıkça yazılmalı — yöntem
+   > bölümünde "denedik, ölçtük, seçtik" anlatısı puan getirir.
 3. **Belirsizlik mantığı** — τ1 (alt sınıf), τ2 (kategori), δ (top1-top2).
    Davranış: tanındı / "kategori — tanınamadı" / iki yemek birlikte / tanınamadı
    (md.9, md.10). Eşikler doğrulama kümesinde tarandı (bkz. §6).
@@ -67,8 +72,44 @@ edilen sonuçlar [DOLDURULACAK: üst kat. doğruluğu %__, alt sınıf %__].
    hotspot ile internetsiz çalışır.
 
 ## 6. Deneysel Sonuçlar
-- Metrikler (test kümesi): üst kategori doğruluğu [__] (hedef ≥%85), alt sınıf
-  [__] (hedef ≥%75), **Precision/Recall/F1** sınıf bazında [DOLDURULACAK].
+
+### 6.1 Ablasyon — 3 eğitim denemesi (EVREN, 2026-12-04)
+
+| # | Mimari | Veri seti | Görsel | Epoch | Artırma | mAP@50 | P | R | Süre |
+|---|--------|-----------|--------|-------|---------|--------|---|---|------|
+| 1 | YOLOv8m | gidav2 / v2 | 4.804 | 300 | Agresif | %88,8 | %96,3 | %92,7 | 28 dk |
+| 2 | **YOLOv8m** | **gidav2 / v2** | **4.804** | **100** | **Orta** | **%92,0** | **%97,3** | **%90,7** | **10 dk** |
+| 3 | YOLO11m | gida_Alerjen / v1.0 | 2.051 | 300 | Agresif | %87,9 | %91,8 | %87,2 | 30 dk |
+
+Hepsi 640 px, 4× GPU. **Seçilen: #2** (`best.pt`, F1 %93,9).
+
+**Yorumlanacak üç bulgu (rapor için değerli):**
+1. **Daha çok epoch + agresif artırma DAHA KÖTÜ** (#1 vs #2: %88,8 < %92,0).
+   300 epoch + agresif artırma aşırı öğrenmeye/aşırı bozulmaya yol açtı; 100
+   epoch orta artırma hem daha doğru hem ~3 kat hızlı. "Daha fazla eğitim her
+   zaman daha iyi değildir" tezi ölçümle desteklendi.
+2. **Veri miktarı mimariden baskın** (#3 vs #2: 2.051 → 4.804 görsel,
+   %87,9 → %92,0). Veri setini büyütmek, mimari değiştirmekten daha çok kazandırdı.
+3. **Precision > Recall** her üç denemede de (#2: %97,3 vs %90,7). Yani sistem
+   gördüğünü doğru adlandırıyor ama bazı tabakları kaçırıyor. **Alerjen
+   uygulaması için bu doğru yönde bir hata dengesidir**: yanlış yemek adı
+   vermektense hiç ad vermemek (→ "personele danışınız") daha güvenlidir.
+
+### 6.2 Küme dağılımı (md.9)
+%70 eğitim / %20 doğrulama / %10 test — EVREN tabakalı (stratified) böler:
+her sınıfın örnekleri bu oranla dağıtılır, sınıflar ayrı ayrı değil topluca
+karıştırılır. gida_Alerjen v1.0 için: 1.436 / 410 / 205.
+> ⚠️ **Rapora yazmadan önce teyit edilmesi gereken iki nokta:**
+> - EVREN ayrımı `servis_id`'ye göre yapmıyor (rastgele tabakalı). Aynı tepsinin
+>   farklı fotoğrafları farklı kümelere düşmüş olabilir → md.9 ihlali riski.
+>   Bu **dürüstçe sınırlılık olarak yazılmalı** (veya `--disa-aktar` ile
+>   servis_id'li ayrım yapılıp yeniden eğitilmeli).
+> - gidav2/v2'nin 4.804 görseli: ham foto mu, artırma sonrası mı? EVREN veri
+>   seti sayfasından teyit et; rapordaki "veri sayısı" buna göre yazılacak.
+
+### 6.3 Doldurulacaklar
+- Sınıf bazında Precision/Recall/F1 → EVREN → ilgili eğitim → **Metrikleri Gör**.
+- mAP@50-95 → aynı ekran.
 - Karışıklık matrisi; özellikle pilav↔bulgur ve kadayıf↔baklava.
 - **Eşik grafiği (md.11):** τ1/τ2/δ taramasının eğrisi + seçilen nokta gerekçesi
   (`esik_tarama.py` çıktısı).

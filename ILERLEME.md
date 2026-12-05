@@ -4,6 +4,58 @@ Her adım (olumlu ✅ / olumsuz ⚠️/❌) buraya kaydedilir. En yeni en üstte
 
 ---
 
+## 2026-12-06 (EĞİTİLMİŞ MODEL GELDİ + kritik sınıf sırası hatası düzeltildi)
+
+- ✅ `best.pt` EVREN'den indirildi ve repoya eklendi (45 MB, `.gitignore`'dan
+      çıkarıldı — GitHub 100 MB sınırının altında).
+      **YOLOv8m, mAP@50 %92,0 | mAP@50-95 %68,6 | P %97,3 | R %90,7 | F1 %93,9.**
+- ✅ EVREN'de 3 deneme yapılmış; ablasyon tablosu rapora işlendi (§6.1):
+      | Mimari | Görsel | Epoch | Artırma | mAP@50 |
+      | YOLOv8m | 4.804 | 300 | Agresif | %88,8 |
+      | **YOLOv8m** | **4.804** | **100** | **Orta** | **%92,0** ← seçildi |
+      | YOLO11m | 2.051 | 300 | Agresif | %87,9 |
+      Bulgular: (a) daha çok epoch + agresif artırma DAHA KÖTÜ sonuç verdi,
+      (b) veri miktarı mimariden baskın çıktı, (c) Precision > Recall —
+      alerjen uygulaması için doğru hata dengesi.
+
+- ❌→✅ **KRİTİK HATA: sınıf sırası uyuşmazlığı.** EVREN sınıfları ALFABETİK
+      sıralıyor, `siniflar.txt`'deki sıra ise kategori bazlıydı. `YoloModel`
+      sınıf adlarını `siniflar.txt`'den okuduğu için her tahmin yanlış yemeğe
+      eşlenecekti:
+        model "0 = ana_yemek_bezelye" der → sistem "0 = tatli_puding" anlar
+      Sonuç: **bezelyeye süt+glüten+yumurta uyarısı, pudinge "alerjen yok".**
+      Alerjen uygulamasında bu doğrudan güvenlik hatası.
+      Düzeltme: `YoloModel` artık sınıf adlarını **ağırlık dosyasından** okuyor
+      (`siniflar_modelden`). Ayrıca `siniflari_dogrula` eklendi — sınıf KÜMESİ
+      `siniflar.txt` ile tutmazsa `ValueError`. Bu hata bilerek yakalanmıyor:
+      yanlış haritayla sessizce sahte modele düşmek, yanlış uyarı üretmek demek.
+- ✅ `tests/test_model_siniflar.py` (5 test) — hata kilitlendi: alfabetik sıra
+      kabul edilir, eksik/fazla sınıf hata fırlatır.
+- ✅ `ultralytics` 8.3 + `opencv-python` kuruldu, `requirements.txt`'te artık
+      yorum değil ZORUNLU. Gerçek model yükleniyor, 14 sınıf doğru sırada.
+- ✅ **24/24 test geçiyor.**
+
+- 🔎 **Doğrulama ekranı (EVREN küme dağılımı sorusu):** %70/%20/%10 ayrımı
+      tabakalı (stratified) yapılıyor — sınıflar ayrı ayrı değil, tüm görseller
+      topluca karıştırılıp her sınıfın örnekleri bu oranla dağıtılıyor.
+      gida_Alerjen v1.0 için: 1.436 / 410 / 205.
+
+- ⚠️ **AÇIK RİSK 1 — md.9 ihlali olabilir.** EVREN ayrımı `servis_id`'ye göre
+      yapmıyor (rastgele tabakalı). Aynı tepsinin farklı fotoğrafları eğitim ve
+      test kümesine birden düşmüş olabilir → metrikler iyimser çıkmış olabilir.
+      Raporda dürüstçe sınırlılık yazılmalı, ya da `01_veri_hazirlik.py
+      --disa-aktar` ile servis_id'li ayrım yapılıp yeniden eğitilmeli.
+- ⚠️ **AÇIK RİSK 2 — uçtan uca GERÇEK fotoğrafla doğrulanmadı.** `test_veri/`
+      içindeki 5 görüntü eski boru hattı testinden kalma **64×64 sentetik**
+      görseller; model bunlarda (beklendiği gibi) hiçbir şey bulmuyor. Gerçek
+      tepsi fotoğrafı gerekiyor. Ağırlığın eğitildiği doğrulandı: 362 tensörün
+      361'i stok COCO `yolov8m.pt`'den farklı.
+- ⚠️ **AÇIK EKSİK 3 — "kararsız" durumu gerçek modelde hiç tetiklenmiyor.**
+      `YoloModel.tahmin` top-2 sınıf skorunu doldurmuyor (`guven_top2=0.0`,
+      `top2_sinif_id=None`), bu yüzden md.10'daki "iki yemek birlikte" davranışı
+      yalnızca sahte modelde çalışıyor. Sunumda bu durum gösterilecekse
+      ultralytics ham çıktısından top-2 çıkarılmalı.
+
 ## 2026-11-28 (döner ince ayar — süt yağdan, yoğurt sadece bilgi)
 
 - ✅ Döner: yoğurt kesin içerikten çıkarıldı (abartı). Süt KESİN kaldı ama artık

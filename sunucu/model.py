@@ -24,6 +24,30 @@ def siniflari_oku():
         return [s.strip() for s in f if s.strip()]
 
 
+def siniflar_modelden(model):
+    """Ağırlık dosyasındaki sınıf haritasını ({0:'ad'}) id sırasına göre listeler."""
+    adlar = model.names
+    if isinstance(adlar, dict):
+        return [adlar[i] for i in sorted(adlar)]
+    return list(adlar)
+
+
+def siniflari_dogrula(model_siniflari):
+    """Modelin sınıf KÜMESİ siniflar.txt ile aynı mı? Değilse hata fırlatır.
+
+    Sıra farkı normaldir (model kendi sırasını kullanır). Ama bir sınıf eksik ya
+    da fazlaysa yanlış yemeğe alerjen türetilir; sessizce devam edilmemeli.
+    """
+    beklenen = set(siniflari_oku())
+    gelen = set(model_siniflari)
+    if beklenen != gelen:
+        raise ValueError(
+            "best.pt sınıfları siniflar.txt ile uyuşmuyor. "
+            f"Modelde olmayan: {sorted(beklenen - gelen)} | "
+            f"Fazladan: {sorted(gelen - beklenen)}"
+        )
+
+
 class SahteModel:
     """Sabit tespitler döndürür — sadece boru hattı testi için."""
 
@@ -51,18 +75,24 @@ class SahteModel:
 
 
 class YoloModel:
-    """Gerçek YOLO11 modeli (best.pt). ultralytics gerektirir."""
+    """Gerçek YOLOv8m modeli (best.pt). ultralytics gerektirir."""
 
     def __init__(self, agirlik):
         from ultralytics import YOLO  # yalnızca gerçek model kullanılırsa import
         self.model = YOLO(str(agirlik))
-        self.siniflar = siniflari_oku()
+        # Sınıf sırası MODELDEN okunur, siniflar.txt'den DEĞİL: EVREN sınıfları
+        # alfabetik sıralıyor, dosyadaki sıra farklı. Yanlış sıra = yanlış yemek
+        # = yanlış alerjen uyarısı.
+        self.siniflar = siniflar_modelden(self.model)
+        siniflari_dogrula(self.siniflar)
 
     def tahmin(self, goruntu_baytlari):
         import numpy as np
         import cv2
         dizi = np.frombuffer(goruntu_baytlari, dtype=np.uint8)
         goruntu = cv2.imdecode(dizi, cv2.IMREAD_COLOR)
+        if goruntu is None:
+            raise ValueError("Fotoğraf okunamadı (bozuk veya desteklenmeyen biçim).")
         sonuc = self.model(goruntu, verbose=False)[0]
 
         tespitler = []
@@ -89,8 +119,12 @@ def model_yukle():
         try:
             print(f"[model] Gerçek model yükleniyor: {AGIRLIK_DOSYASI.name}")
             return YoloModel(AGIRLIK_DOSYASI)
-        except Exception as e:
-            print(f"[model] Gerçek model yüklenemedi ({e}); sahte modele düşülüyor.")
+        except ImportError as e:
+            # ultralytics kurulu değil — boru hattı sahte modelle gösterilebilir.
+            print(f"[model] ultralytics yok ({e}); sahte modele düşülüyor.")
+        # ValueError (sınıf uyuşmazlığı) bilerek YAKALANMAZ: yanlış sınıf
+        # haritasıyla sessizce sahte modele düşmek, yanlış alerjen uyarısı
+        # üretmek demektir. Sunucu açılmamalı.
     print("[model] SAHTE model kullanılıyor (boru hattı testi). "
           "best.pt eklenince otomatik gerçek modele geçer.")
     return SahteModel()

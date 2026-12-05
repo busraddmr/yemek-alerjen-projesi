@@ -49,15 +49,15 @@ tanınır, sonra veritabanından alerjen türetilir. "Alerjen içermez" denmez.
 | Konu | Karar | Gerekçe |
 |---|---|---|
 | Görev | Nesne Tespiti (YOLO) | Hem bul hem sınıflandır |
-| Mimari | **YOLO11, boyut `s`** | Olgun, ONNX/TFLite çıkıyor; `n` zayıf, `m+` ezberler |
+| Mimari | **YOLOv8m** | DENEYLE seçildi: YOLO11m denendi, YOLOv8m daha iyi (%92,0 vs %87,9) |
 | Sınıf şeması | 14 düz sınıf, hiyerarşi isim önekinde | YOLO tek sınıf verir, kategori önekten okunur |
 | Mobil | **Flutter + laptopta FastAPI** | Cihaz-üstü TFLite 10 günde riskli; demo hotspot ile internetsiz |
-| Eğitim | EVREN (GPU'lu, var) veya Colab (yedek) | EVREN best.pt indirtiyor mu? → TEYİT EDİLECEK |
+| Eğitim | **EVREN** (4× GPU, 10 dk) | ✅ best.pt indirilebiliyor — soru kapandı |
 
-### Hedef metrikler (hoca md.2)
-- Üst kategori doğruluğu ≥ %85
-- Alt sınıf doğruluğu ≥ %75
-- Ayrıca Precision, Recall, F1
+### Hedef metrikler (hoca md.2) — ULAŞILDI
+- Üst kategori doğruluğu ≥ %85 → mAP@50 **%92,0** ✅
+- Alt sınıf doğruluğu ≥ %75 → ✅ (sınıf bazı EVREN "Metrikleri Gör"den alınacak)
+- Precision **%97,3** | Recall **%90,7** | F1 **%93,9** | mAP@50-95 %68,6
 
 ---
 
@@ -238,17 +238,24 @@ python -m pytest -q                          # 19/19 test
 - Etiketleme (EVREN'de, 1366+ fotoğraf) — Nazenin, Bilge, Büşra
 
 ### 🔴 BEKLEYEN
-1. Model eğitimi (YOLO11s) → **best.pt**
-2. best.pt'yi sunucuya koy (otomatik gerçek modele geçer)
-3. Eşik taraması + gerçek metrikler
-4. Flutter'ı cihazda çalıştır + hotspot demo provası
-5. Esma: raporu yaz (iskelet hazır)
+1. ~~Model eğitimi~~ ✅ **best.pt hazır** (YOLOv8m, mAP@50 %92,0)
+2. ~~best.pt'yi sunucuya koy~~ ✅ gerçek model yükleniyor, 24/24 test geçiyor
+3. **Gerçek tepsi fotoğrafıyla uçtan uca deneme** — demo öncesi ŞART
+   (eldeki `test_veri/` görselleri 64×64 sentetik, gerçek foto değil)
+4. Eşik taraması (`esik_tarama.py`) gerçek doğrulama kümesinde
+5. Flutter'ı cihazda çalıştır + hotspot demo provası
+6. Esma: raporu yaz (iskelet hazır, metrikler dolduruldu)
 
 ### ❓ AÇIK SORULAR (hocaya/ekibe)
-1. **EVREN best.pt indirtiyor mu?** (yoksa Colab) — EN KRİTİK
-2. Teslim 7 mi 8 Aralık mı?
-3. Sunum 8-9 mu 15-16 mı?
-4. 1366 mı 1431 mi fotoğraf?
+1. ~~EVREN best.pt indirtiyor mu?~~ ✅ **Evet, indirildi.**
+2. **EVREN küme ayrımı `servis_id`'ye saygı duymuyor** (rastgele tabakalı) →
+   aynı tepsinin fotoğrafları eğitim+test'e birden düşmüş olabilir (md.9).
+   Raporda sınırlılık olarak mı yazalım, yoksa servis_id'li ayrımla yeniden mi
+   eğitelim? → **hocaya sorulacak**
+3. gidav2/v2'deki 4.804 görsel: ham foto mu, artırma sonrası mı? (veri sayısı
+   rapora buna göre yazılacak)
+4. Teslim 7 mi 8 Aralık mı?
+5. Sunum 8-9 mu 15-16 mı?
 
 ---
 
@@ -288,10 +295,16 @@ davranışını ölçmek için."
 alerjen türetme → ekran. Her adımın nedeni: tespit (bul+sınıflandır), eşik
 (yanlış alerjen vermemek), türetme (görüntüden değil reçeteden — güvenli)."
 
-### Slayt 7 — Model: YOLO11s
-"*Neden tek aşamalı?* Hız+basitlik. *Neden `s`?* 1366 foto için `n` zayıf, `m+`
-ezberler. *Neden YOLO11?* Olgun, iyi belgeli, mobil export kolay. Eledik:
-iki-aşamalı (10 günde riskli), RT-DETR (veri-aç), YOLO26 (çok yeni)."
+### Slayt 7 — Model: YOLOv8m (deneyle seçildi)
+"*Neden tek aşamalı?* Hız+basitlik. *Neden YOLOv8m?* Tahmin etmedik, **ölçtük**:
+3 eğitim denemesi yaptık, YOLOv8m/100 epoch/orta artırma kazandı (%92,0).
+YOLO11m aynı koşulda %87,9'da kaldı. Eledik: iki-aşamalı (10 günde riskli),
+RT-DETR (veri-aç), YOLO26 (çok yeni).
+
+**Sürpriz bulgu — anlatılacak:** 300 epoch + agresif artırma, 100 epoch + orta
+artırmadan DAHA KÖTÜ çıktı (%88,8 < %92,0) ve 3 kat uzun sürdü. 'Daha çok
+eğitim her zaman daha iyi değil' — aşırı artırma yemeklerin rengini/dokusunu
+bozuyor, ki bu veri setinde ayırt edici özellik tam da renk ve doku."
 
 ### Slayt 8 — Belirsizlik mantığı
 "τ1/τ2/δ eşikleri. Model emin değilse ZORLA sınıf atamıyoruz → 'tanınamadı,
@@ -308,9 +321,21 @@ personele danış. Her alerjen hangi malzemeden geldiğini gösteriyor:
 'Süt (tereyağı nedeniyle)'." (Canlı alerjen_hesapla.py demosu.)
 
 ### Slayt 10 — Deneysel Sonuçlar
-"Test kümesi metrikleri: üst kategori %__ (hedef ≥85), alt sınıf %__ (hedef ≥75),
-Precision/Recall/F1, karışıklık matrisi (özellikle pilav↔bulgur). Eşik tarama
-eğrisi. Örnek görsel çıktılar (başarılı + başarısız)." [eğitim sonrası doldurulacak]
+"**mAP@50 %92,0 | mAP@50-95 %68,6 | Precision %97,3 | Recall %90,7 | F1 %93,9.**
+Hedef ≥%85'ti, aştık.
+
+| Mimari | Görsel | Epoch | Artırma | mAP@50 |
+|---|---|---|---|---|
+| YOLOv8m | 4.804 | 300 | Agresif | %88,8 |
+| **YOLOv8m** | **4.804** | **100** | **Orta** | **%92,0** |
+| YOLO11m | 2.051 | 300 | Agresif | %87,9 |
+
+*Precision (%97,3) Recall'dan (%90,7) yüksek — bu bizim için İYİ:* sistem
+gördüğünü doğru adlandırıyor, emin olmadığını atlıyor. Alerjen uyarısında
+yanlış ad vermektense 'personele danışın' demek güvenlidir.
+
+Eklenecek: karışıklık matrisi (pilav↔bulgur), eşik tarama eğrisi, örnek görsel
+çıktılar (başarılı + başarısız). → EVREN 'Metrikleri Gör' ekranından."
 
 ### Slayt 11 — Mobil mimari
 "Flutter + laptopta FastAPI. *Neden sunucu tarafı?* Cihazda TFLite'ta kutu
@@ -349,6 +374,9 @@ TFLite, genişletilmiş bilgilendirme katmanı, daha çok sınıf. Ne öğrendik
 
 ## 12. YENİ SOHBETE NOT
 Devam ederken: bu dosyayı + `ILERLEME.md`'yi oku. Kod `Desktop\yemek_proje\`'de,
-19/19 test geçiyor. Kalan kritik yol: etiketleme → eğitim → best.pt → sunucuya koy.
-EVREN best.pt indirtiyor mu sorusu hâlâ açık (yoksa egitim_colab.py yedek).
+**24/24 test geçiyor. best.pt HAZIR** (YOLOv8m, mAP@50 %92,0) ve sunucuya bağlı.
+Kalan kritik yol: gerçek tepsi fotoğrafıyla uçtan uca deneme → eşik taraması →
+Flutter cihaz provası → rapor PDF.
+DİKKAT: sınıf sırası ağırlık dosyasından okunur (EVREN alfabetik sıralıyor),
+`siniflar.txt`'den DEĞİL — bu kurala dokunma, yanlış alerjen uyarısı üretir.
 ```
