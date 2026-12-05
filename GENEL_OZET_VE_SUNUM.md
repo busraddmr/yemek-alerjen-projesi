@@ -240,9 +240,12 @@ python -m pytest -q                          # 19/19 test
 ### 🔴 BEKLEYEN
 1. ~~Model eğitimi~~ ✅ **best.pt hazır** (YOLOv8m, mAP@50 %92,0)
 2. ~~best.pt'yi sunucuya koy~~ ✅ gerçek model yükleniyor, 24/24 test geçiyor
-3. **Gerçek tepsi fotoğrafıyla uçtan uca deneme** — demo öncesi ŞART
-   (eldeki `test_veri/` görselleri 64×64 sentetik, gerçek foto değil)
+3. ~~Gerçek tepsi fotoğrafıyla uçtan uca deneme~~ ✅ **ÇALIŞTI** (2026-12-06):
+   3/3 tabak bulundu — puding %93 (süt+glüten+yumurta), makarna %89
+   (glüten+süt), tanınmayan ana yemek doğru şekilde "kategori_belirsiz"
+   (yemek adı uydurulmadı). Görsel: `rapor/gorseller/tepsi_01_tespit.png`
 4. Eşik taraması (`esik_tarama.py`) gerçek doğrulama kümesinde
+4b. `02_sizinti_kontrol.py`'ı EVREN veri setinde çalıştır (aşağıda soru 2)
 5. Flutter'ı cihazda çalıştır + hotspot demo provası
 6. Esma: raporu yaz (iskelet hazır, metrikler dolduruldu)
 
@@ -252,6 +255,18 @@ python -m pytest -q                          # 19/19 test
    aynı tepsinin fotoğrafları eğitim+test'e birden düşmüş olabilir (md.9).
    Raporda sınırlılık olarak mı yazalım, yoksa servis_id'li ayrımla yeniden mi
    eğitelim? → **hocaya sorulacak**
+   **ÖNCE ÖLÇ, SONRA SOR:** bu artık tahmin değil, ölçülebilir bir şey.
+   `02_sizinti_kontrol.py` yazıldı. EVREN'den veri setini küme klasörleriyle
+   (`images/train`, `images/val`, `images/test`) indirip çalıştır:
+   `python 02_sizinti_kontrol.py <indirilen_klasor>`
+   Script aynı tepsinin fotoğraflarını dhash ile gruplar ve kaç servisin
+   kümeler arasına yayıldığını söyler. Karar kuralı:
+   - sızıntı %0 → sorun yok, metrikler olduğu gibi raporlanır
+   - sızıntı <%5 → raporda sınırlılık notu yeter
+   - sızıntı ≥%5 → metrikler ciddi iyimser; `01_veri_hazirlik.py --disa-aktar`
+     ile servis_id bazlı yeniden ayırıp yeniden eğitmek gerekir
+   Hocaya sorarken elde sayı olması hem daha güçlü hem de "biz bunu fark edip
+   ölçtük" demek — rapor için de değerli.
 3. gidav2/v2'deki 4.804 görsel: ham foto mu, artırma sonrası mı? (veri sayısı
    rapora buna göre yazılacak)
 4. Teslim 7 mi 8 Aralık mı?

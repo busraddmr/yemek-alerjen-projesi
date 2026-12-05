@@ -89,6 +89,9 @@ python -m pytest -q
 - [x] Eğitilmiş `best.pt` ağırlığı (EVREN, mAP@50 %92,0)
 - [x] Flutter uygulaması (kod hazır)
 - [x] 24/24 test geçiyor
-- [ ] Gerçek tepsi fotoğrafıyla uçtan uca doğrulama (demo öncesi ŞART)
+- [x] **Gerçek tepsi fotoğrafıyla uçtan uca doğrulama** — 3/3 tabak bulundu
+      (puding %93, makarna %89, tanınmayan ana yemek doğru şekilde
+      "kategori_belirsiz"). Görsel: `rapor/gorseller/tepsi_01_tespit.png`
 - [ ] `esik_tarama.py` ile τ1/τ2/δ'nın gerçek doğrulama kümesinde taranması
+- [ ] `02_sizinti_kontrol.py` EVREN veri setinde çalıştırılacak (küme sızıntısı)
 - [ ] Rapor PDF (RAPOR_ISKELET.md doldurulacak)

@@ -4,6 +4,49 @@ Her adım (olumlu ✅ / olumsuz ⚠️/❌) buraya kaydedilir. En yeni en üstte
 
 ---
 
+## 2026-12-06 — akşam (GERÇEK TEPSİ FOTOĞRAFIYLA UÇTAN UCA DOĞRULAMA ✅)
+
+- ✅ **Sistem ilk kez gerçek yemekhane fotoğrafında çalıştı.** Büşra'nın çektiği
+      tepsi (`test_veri/gercek/tepsi_01.png`) → `MODEL.tahmin` → eşik mantığı →
+      alerjen türetme zinciri sorunsuz aktı. **3 tabağın 3'ü de bulundu:**
+
+      | Tespit | Güven | Durum | Alerjen çıktısı |
+      |---|---|---|---|
+      | `tatli_puding` | 0,930 | tanindi | Süt, Glüten, Yumurta (KESİN) |
+      | `yardimci_yemek_makarna` | 0,894 | tanindi | Glüten, Süt (KESİN) |
+      | `ana_yemek_diger` | 0,884 | kategori_belirsiz | — (yemek adı söylenmedi) |
+
+      Üçüncüsü **tasarlandığı gibi** davrandı: tabaktaki köfte+patates 3 bilinen
+      ana yemekten (fasulye/döner/bezelye) hiçbiri değil; model "ana yemek ama
+      hangisi bilinmiyor" dedi, sistem yemek adı uydurmadı ve alerjen
+      türetmedi — md.9 kuralının gerçek veride ilk doğrulaması.
+      Masadaki su şişesi/çatal/tepsi yüzeyi yanlış tespit üretmedi.
+- ✅ Görsel çıktı: `rapor/gorseller/tepsi_01_tespit.png` (yeşil=tanindi,
+      turuncu=kategori_belirsiz). Rapor §6 ve sunum Slayt 10 için hazır.
+
+- 🔴 **Sınıf sırası hatası gerçek veriyle kanıtlandı.** Bu fotoğrafta çıkan 3 id,
+      eski (hatalı) `siniflar.txt` sırasıyla okunsaydı:
+
+      | id | Modelin dediği | `siniflar.txt` ne derdi | Sonuç |
+      |---|---|---|---|
+      | 8 | tatli_puding | ana_yemek_bezelye | Pudinge "bezelye" |
+      | 12 | yardimci_yemek_makarna | yan_urun_diger | **Makarnanın glüteni kaybolurdu** |
+      | 1 | ana_yemek_diger | tatli_kadayif | Köfteye "Kadayıf" + yanlış alerjen |
+
+      Yani 3 tespitin 3'ü de yanlış olurdu ve bir tanesinde çölyak hastası için
+      hayati olan **glüten uyarısı hiç gösterilmezdi**. Düzeltme teorik değil,
+      ölçülmüş bir hatayı kapatıyor. Raporda §6'da bu tablo kullanılacak.
+
+- ✅ **`02_sizinti_kontrol.py` yazıldı** (küme sızıntısı denetimi, aşağıdaki
+      md.9 riski için). EVREN'den indirilen veri setini alıp dhash ile aynı
+      tepsinin fotoğraflarını gruplar ve bir servisin train/val/test'e birden
+      düşüp düşmediğini sayar. Yerel veride duman testi geçti.
+      Kullanım: `python 02_sizinti_kontrol.py <evren_veri_klasoru>`
+      **Çalıştırmak için EVREN'den veri setini küme klasörleriyle indirmek
+      gerekiyor — kalan tek iş bu.**
+
+---
+
 ## 2026-12-06 (EĞİTİLMİŞ MODEL GELDİ + kritik sınıf sırası hatası düzeltildi)
 
 - ✅ `best.pt` EVREN'den indirildi ve repoya eklendi (45 MB, `.gitignore`'dan

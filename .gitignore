@@ -13,7 +13,11 @@ venv/
 # Test çıktıları (geçici, silinebilir)
 test_veri/
 test_labels/
-rapor/
+# Not: 'rapor/' yerine 'rapor/*' — git, hariç tutulmuş bir KLASÖRÜN içindeki
+# dosyayı geri alamaz; klasörün kendisi hariç tutulmamalı.
+rapor/*
+# Rapor/sunum görselleri repoda tutulur (Esma'nın raporda kullanacağı figürler)
+!rapor/gorseller/
 ornek_tahminler.csv
 esik_tarama_sonuc.csv
 

@@ -107,6 +107,48 @@ karıştırılır. gida_Alerjen v1.0 için: 1.436 / 410 / 205.
 > - gidav2/v2'nin 4.804 görseli: ham foto mu, artırma sonrası mı? EVREN veri
 >   seti sayfasından teyit et; rapordaki "veri sayısı" buna göre yazılacak.
 
+**Sızıntı ölçümü (tahmin değil, sayı):** `02_sizinti_kontrol.py` EVREN'den
+indirilen veri setindeki görüntüleri dhash ile eşler, aynı tepsinin tekrarlarını
+tek `servis_id` altında toplar ve kaç servisin birden fazla kümeye yayıldığını
+raporlar. Rapora yazılacak cümle, scriptin çıktısındaki orana göre seçilecek
+(sızıntı yoksa "ayrım tesadüfen temiz çıktı"; varsa "test metrikleri şu oranda
+iyimserdir"). Bu ölçümün kendisi de metodolojik titizlik olarak §7'de anılabilir.
+
+### 6.2b Gerçek sahne doğrulaması (eğitim/test dışı yeni fotoğraf)
+
+Eğitim ve test kümelerinin hiçbirinde bulunmayan, yemekhanede çekilmiş yeni bir
+tepsi fotoğrafı üzerinde uçtan uca çalıştırma yapıldı (`tepsi_01`):
+
+| Tespit | Güven | Durum | Alerjen çıktısı |
+|---|---|---|---|
+| `tatli_puding` | 0,930 | tanindi | Süt, Glüten, Yumurta (kesin) |
+| `yardimci_yemek_makarna` | 0,894 | tanindi | Glüten, Süt (kesin) |
+| `ana_yemek_diger` | 0,884 | kategori_belirsiz | — (yemek adı verilmedi) |
+
+Üçüncü tespit sistemin **tasarlanan güvenli davranışını** göstermektedir:
+tabaktaki yemek tanımlı üç ana yemekten hiçbiri olmadığı için model "ana yemek"
+kategorisinde kalmış, sistem yemek adı uydurmamış ve alerjen türetmemiştir
+(md.9). Sahnedeki su şişesi, çatal ve tepsi yüzeyi yanlış tespit üretmemiştir.
+Görsel: `rapor/gorseller/tepsi_01_tespit.png`.
+
+**Sınıf haritası hatasının gerçek veriyle gösterimi.** Geliştirme sırasında,
+eğitim platformunun sınıfları alfabetik sıralaması ile proje sınıf dosyasının
+kategori bazlı sıralaması arasındaki uyuşmazlık tespit edilmiştir. Yukarıdaki
+fotoğraftaki üç tespit, hatalı sıra ile okunsaydı:
+
+| Sınıf id | Modelin dediği | Hatalı eşleme | Kullanıcıya etkisi |
+|---|---|---|---|
+| 8 | tatli_puding | ana_yemek_bezelye | Yanlış yemek adı ve yanlış alerjen |
+| 12 | yardimci_yemek_makarna | yan_urun_diger | **Glüten uyarısı hiç gösterilmez** |
+| 1 | ana_yemek_diger | tatli_kadayif | Olmayan yemeğe alerjen uydurulur |
+
+Üç tespitin üçü de yanlış olurdu ve bir vakada çölyak hastası için hayati olan
+glüten uyarısı tamamen kaybolurdu. Bu nedenle sınıf adları artık ağırlık
+dosyasından okunmakta, sınıf kümesi uyuşmazsa sunucu başlatılmamaktadır
+(sessizce bozuk çalışmak yerine açıkça durma tercihi). Bu bulgu, modelin
+doğruluğu kadar **sınıf haritasının doğruluğunun** da güvenlik kritik olduğunu
+göstermektedir.
+
 ### 6.3 Doldurulacaklar
 - Sınıf bazında Precision/Recall/F1 → EVREN → ilgili eğitim → **Metrikleri Gör**.
 - mAP@50-95 → aynı ekran.
