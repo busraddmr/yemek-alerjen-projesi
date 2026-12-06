@@ -41,6 +41,21 @@ Wi-Fi/hotspot zorunluluğu kalktı — APK tek başına çalışır.
   native ONNX Runtime kullandığı için bu dosyaya hiç ihtiyaç duymaz.
 - Testler: 29/29 Python + 8/8 Flutter + `flutter analyze` temiz.
 
+## 🎨 6 Aralık 23:10 — Görsel cila (ikon + tarama animasyonu + güven halkası)
+
+- **Yeni uygulama ikonu** — tabak+çatal+onay rozeti, marka renklerinde
+  (`mobil/assets/icon/`, `flutter_launcher_icons` paketiyle üretildi).
+  ⚠️ **`mobil/android/` klasörü `.gitignore`'da**, yani üretilen ikon
+  dosyaları (mipmap PNG'ler) GİTHUB'A GİTMEDİ. Başka bir makinede ikonu
+  görmek için: `flutter pub get` sonrası `flutter pub run flutter_launcher_icons`
+  tekrar çalıştırılmalı (tek seferlik, 10 saniye sürer).
+- **Tarama animasyonu**: fotoğraf analiz edilirken eski spinner yerine
+  radar/nabız tarzı genişleyen daireler (`_TaramaEfekti`, `bilesenler.dart`).
+- **Dairesel güven göstergesi**: tabak kartlarındaki "%91 tanıma güveni"
+  artık düz yazı + çubuk yerine renkli halka (`_GuvenHalkasi`) — referans
+  görsellerdeki "Health Score" hissi.
+- APK yeniden derlendi, 8/8 Flutter testi + `flutter analyze` temiz.
+
 ---
 
 

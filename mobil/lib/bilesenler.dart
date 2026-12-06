@@ -235,16 +235,21 @@ class FotoKutulari extends StatelessWidget {
                       if (yukleniyor)
                         Positioned.fill(
                           child: Container(
-                            color: Colors.black.withValues(alpha: 0.38),
+                            color: Colors.black.withValues(alpha: 0.42),
                             child: const Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                CircularProgressIndicator(color: Colors.white),
-                                SizedBox(height: 14),
-                                Text('Tepsi analiz ediliyor...',
+                                _TaramaEfekti(),
+                                SizedBox(height: 18),
+                                Text('Tepsi taranıyor...',
                                     style: TextStyle(
                                         color: Colors.white,
-                                        fontWeight: FontWeight.w600)),
+                                        fontSize: 15.5,
+                                        fontWeight: FontWeight.w700)),
+                                SizedBox(height: 4),
+                                Text('Yemekler ve olası alerjenler tespit ediliyor',
+                                    style: TextStyle(
+                                        color: Colors.white70, fontSize: 12.5)),
                               ],
                             ),
                           ),
@@ -347,6 +352,73 @@ class FotoKutulari extends StatelessWidget {
             ),
           ]),
         ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tarama efekti — fotoğraf analiz edilirken radar/sonar tarzı nabız animasyonu
+// ---------------------------------------------------------------------------
+class _TaramaEfekti extends StatefulWidget {
+  const _TaramaEfekti();
+  @override
+  State<_TaramaEfekti> createState() => _TaramaEfektiState();
+}
+
+class _TaramaEfektiState extends State<_TaramaEfekti>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))
+      ..repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 96,
+      height: 96,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          return Stack(alignment: Alignment.center, children: [
+            for (final gecikme in [0.0, 0.33, 0.66])
+              _nabizDairesi((_c.value + gecikme) % 1.0),
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.95),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.center_focus_strong_rounded,
+                  color: Renk.marka, size: 24),
+            ),
+          ]);
+        },
+      ),
+    );
+  }
+
+  Widget _nabizDairesi(double t) {
+    final boyut = 44 + t * 52;
+    final opaklik = (1 - t).clamp(0.0, 1.0) * 0.8;
+    return Container(
+      width: boyut,
+      height: boyut,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+            color: Renk.adacayi.withValues(alpha: opaklik), width: 2),
       ),
     );
   }
@@ -534,6 +606,37 @@ class _OzetCipi extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Tabak kartı — fotoğraftaki numarayla eşleşir, önce alerjenler
 // ---------------------------------------------------------------------------
+/// Dairesel "tanıma güveni" göstergesi — yüzde ortada, halka renk kodlu.
+class _GuvenHalkasi extends StatelessWidget {
+  final double guven;
+  final Color renk;
+  const _GuvenHalkasi({required this.guven, required this.renk});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 52,
+      height: 52,
+      child: Stack(alignment: Alignment.center, children: [
+        SizedBox(
+          width: 52,
+          height: 52,
+          child: CircularProgressIndicator(
+            value: guven.clamp(0.0, 1.0),
+            strokeWidth: 5,
+            strokeCap: StrokeCap.round,
+            color: renk,
+            backgroundColor: renk.withValues(alpha: 0.14),
+          ),
+        ),
+        Text('%${(guven * 100).round()}',
+            style: TextStyle(
+                fontSize: 13.5, fontWeight: FontWeight.w800, color: renk)),
+      ]),
+    );
+  }
+}
+
 class TespitKarti extends StatelessWidget {
   final int no;
   final Tespit t;
@@ -585,27 +688,13 @@ class TespitKarti extends StatelessWidget {
               ),
               if (bilinir)
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text('%${(t.guven * 100).round()}',
-                      style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: renk)),
+                  _GuvenHalkasi(guven: t.guven, renk: renk),
+                  const SizedBox(height: 3),
                   const Text('tanıma güveni',
                       style: TextStyle(fontSize: 10.5, color: Renk.soluk)),
                 ]),
             ]),
-            if (bilinir) ...[
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: t.guven.clamp(0.0, 1.0),
-                  minHeight: 5,
-                  color: renk,
-                  backgroundColor: renk.withValues(alpha: 0.12),
-                ),
-              ),
-            ] else ...[
+            if (!bilinir) ...[
               const SizedBox(height: 12),
               const _Kutucuk(
                 zemin: Renk.notrZemin,
