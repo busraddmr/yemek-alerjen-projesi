@@ -150,12 +150,30 @@ class Tespit {
       );
 }
 
-/// Fotoğrafı sunucuya gönderir, tespit listesini döndürür.
+/// Bir analizin sonucu: tespitler + CEVABI HANGİ MODELİN verdiği.
+///
+/// Model adı sunucudan gelir (`modeller/aktif.txt`), uygulamaya gömülü DEĞİL.
+/// Böylece laptoptan `python model_sec.py <ad>` ile model değiştirilince
+/// telefon yeniden derlenmeden yeni modeli kullanır ve ekranda onun adını
+/// gösterir — sunumda "hangi modeli görüyoruz" sorusunun cevabı budur.
+class AnalizSonucu {
+  final List<Tespit> tespitler;
+  final String model;
+  final int sureMs;
+
+  const AnalizSonucu({
+    required this.tespitler,
+    required this.model,
+    required this.sureMs,
+  });
+}
+
+/// Fotoğrafı sunucuya gönderir, tespitleri ve kullanılan modeli döndürür.
 ///
 /// Dosya YOLU yerine BAYT alır: `dart:io`/`File` yalnızca mobil ve masaüstünde
 /// vardır, web'de yoktur. Baytla çalışınca aynı kod Android'de de tarayıcıda da
 /// çalışır — arayüzü PC'de Chrome'da açıp geliştirebilmek için gerekli.
-Future<List<Tespit>> analizEt(Uint8List baytlar, {String dosyaAdi = 'tepsi.jpg'}) async {
+Future<AnalizSonucu> analizEt(Uint8List baytlar, {String dosyaAdi = 'tepsi.jpg'}) async {
   final istek = http.MultipartRequest('POST', Uri.parse('$sunucuUrl/analiz'));
   istek.files.add(http.MultipartFile.fromBytes('dosya', baytlar, filename: dosyaAdi));
 
@@ -166,5 +184,9 @@ Future<List<Tespit>> analizEt(Uint8List baytlar, {String dosyaAdi = 'tepsi.jpg'}
   if (veri['basarili'] != true) {
     throw Exception(veri['hata'] ?? 'Bilinmeyen sunucu hatası');
   }
-  return (veri['tespitler'] as List).map((t) => Tespit.json(t)).toList();
+  return AnalizSonucu(
+    tespitler: (veri['tespitler'] as List).map((t) => Tespit.json(t)).toList(),
+    model: (veri['model'] ?? '-').toString(),
+    sureMs: (veri['sure_ms'] as num?)?.round() ?? 0,
+  );
 }

@@ -921,3 +921,32 @@ class UyariNotu extends StatelessWidget {
     );
   }
 }
+
+/// Cevabı hangi ağırlığın verdiğini ve süresini gösteren küçük alt not.
+///
+/// Model adı SUNUCUDAN gelir (`modeller/aktif.txt`), uygulamaya gömülü değil.
+/// Sunumda "şu an hangi modeli görüyoruz" sorusu bu satırdan cevaplanır;
+/// laptoptan `python model_sec.py <ad>` ile model değişince burası da değişir.
+class ModelNotu extends StatelessWidget {
+  final String model;
+  final int sureMs;
+  const ModelNotu({super.key, required this.model, required this.sureMs});
+
+  @override
+  Widget build(BuildContext context) {
+    final sure = sureMs >= 1000
+        ? '${(sureMs / 1000).toStringAsFixed(1)} sn'
+        : '$sureMs ms';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
+      child: Row(children: [
+        const Icon(Icons.memory_outlined, size: 14, color: Renk.soluk),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text('Model: $model · $sure',
+              style: const TextStyle(fontSize: 11, color: Renk.soluk)),
+        ),
+      ]),
+    );
+  }
+}

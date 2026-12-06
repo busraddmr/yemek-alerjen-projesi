@@ -43,6 +43,8 @@ class _AnaEkranState extends State<AnaEkran> {
   Uint8List? _foto; // dosya yolu değil bayt: web'de de çalışsın
   double _oran = 4 / 3; // fotoğrafın en/boy oranı — kutuları doğru yere koymak için
   List<Tespit>? _sonuclar;
+  String? _model;   // cevabı veren ağırlık (sunucudan gelir, gömülü değil)
+  int? _sureMs;     // o fotoğrafın analiz süresi
   bool _yukleniyor = false;
   String? _hata;
   bool? _sunucuOk; // null = kontrol ediliyor
@@ -97,13 +99,17 @@ class _AnaEkranState extends State<AnaEkran> {
       _foto = baytlar;
       _oran = oran;
       _sonuclar = null;
+      _model = null;
+      _sureMs = null;
       _hata = null;
       _yukleniyor = true;
     });
     try {
       final sonuc = await analizEt(baytlar, dosyaAdi: ad);
       setState(() {
-        _sonuclar = sonuc;
+        _sonuclar = sonuc.tespitler;
+        _model = sonuc.model;
+        _sureMs = sonuc.sureMs;
         _sunucuOk = true;
       });
       // Yalnız web önizlemesi: ?alt=1 ise sayfanın altını göster.
@@ -257,6 +263,10 @@ class _AnaEkranState extends State<AnaEkran> {
                         const SizedBox(height: 12),
                       ],
                       UyariNotu(uyari),
+                    ],
+                    if (_model != null) ...[
+                      const SizedBox(height: 10),
+                      ModelNotu(model: _model!, sureMs: _sureMs ?? 0),
                     ],
                   ],
                 ],

@@ -330,9 +330,31 @@ Bakılacak noktalar:
 
 ## 4. Karar
 
-- **Seçilen model:** `[DOLDURULACAK]`
-- **Gerekçe:** `[DOLDURULACAK — sayısal skor + mobil saha gözlemi]`
-- **Sunumda kullanılacak ağırlık:** `modeller/[DOLDURULACAK].pt`
+- **Seçilen model:** `yolo11m_arttırılmıs`  ✅ (06.12.2026, `modeller/aktif.txt` yazıldı)
+- **Gerekçe (sayısal):**
+  1. Karar ölçütümüz olan **mAP50-95'te en yüksek**: 0.6559 (diğerleri 0.6537 /
+     0.6281 / 0.6178).
+  2. **Veri arttırma iki mimaride de kazandı** — YOLO11m'de 0.6559 > 0.6281,
+     YOLOv8m'de 0.6537 > 0.6178. Yani yarış aslında iki "arttırılmış" model
+     arasında; `*_ham` ağırlıkları eleniyor.
+  3. **Temiz ve raporlanabilir eğitim:** COCO ön-eğitimli `yolo11m.pt`'den
+     başladı. Rakibi `yolo11m_ham` ise `finetune_base.pt`'den devam etti ve
+     epoch ≈1'de zirve yaptı — o skor güvenilir değil.
+  4. **Gerçekten doyuma ulaştı:** en iyi epoch 270/300, son 10 epoch oynaması
+     std = 0.0005. `yolov8m_arttırılmıs` ise 100. (son) epoch'ta hâlâ
+     yükseliyordu; kesilmiş bir eğitim.
+  5. **En küçük ve en hızlı:** 20.06 M parametre / 40.6 MB, YOLOv8m'in
+     23.23 M / 46.8 MB'ına karşı. Aynı doğruluğu %14 daha az parametreyle
+     veriyor — mobil yanıt süresi için avantaj.
+- **Dürüst sınırlılık (raporda yazılmalı):** `yolov8m_arttırılmıs` ile fark
+  yalnızca **0.0022 mAP50-95 (~%0.3)** — gürültü seviyesinde. Üstelik rakip
+  precision (0.9771 > 0.9727), recall (0.8989 > 0.8956) ve plato ortalamasında
+  (0.6441 > 0.6405) önde. Dolayısıyla bu bir "mimari üstünlüğü" iddiası DEĞİL;
+  iki model doğrulukta eşit sayılır, seçim doyuma ulaşmış eğitim + daha küçük
+  model gerekçesiyle yapılmıştır. Ayrıca 4 model 4 farklı `data.yaml` yoluyla
+  eğitildi; kesin karar için §3 mobil saha testi ve aynı test kümesinde
+  `--veri data.yaml` ölçümü gerekir (ikisi de henüz YAPILMADI).
+- **Sunumda kullanılacak ağırlık:** `modeller/yolo11m_arttırılmıs.pt`
 - Seçimi kalıcı yapmak için: `python model_sec.py <kazanan> --kalici`
   → `modeller/aktif.txt` yazılır, sunucu her açılışta bu modeli yükler.
   (Bu dosya yoksa sunucu alfabetik ilk modeli aktif eder.)
