@@ -1,0 +1,182 @@
+{
+  "_aciklama": "9 seçili alt sınıf için reçete/içerik. 'diğer' sınıfları için kayıt gerekmez (dokümanın md.8'i). Alerjen bu dosyadan DEĞİL, içerik üzerinden icerik_alerjen.json ile türetilir.",
+  "_esma_gorevi": "İçerikler Nefis Yemek Tarifleri'nden 2 kaynakla dolduruldu (TASLAK). Esma: her yemeği gözden geçir, yemekhane versiyonunu teyit et (özellikle kaynak_farki notları), gerekirse dogrulandi'yi tekrar false yap. Alerjen farkı varsa iki kaynağın BİRLEŞİMİ içeriğe konur (uyarı eksik kalmasın).",
+  "_kaynak_notu": "Tüm kaynaklar nefisyemektarifleri.com, erişim 2026-11-28. Rapora bilimsel formatta aktarılacak.",
+
+  "yemekler": {
+    "tatli_puding": {
+      "ad": "Puding (Çikolatalı)",
+      "kategori": "tatli",
+      "icerik": ["süt", "un", "yumurta", "mısır nişastası", "kakao", "şeker", "vanilya"],
+      "kaynaklar": [
+        {
+          "baslik": "Çikolatalı Puding Tarifi (videolu) - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/video/cikolatali-puding-tarifi/",
+          "erisim_tarihi": "2026-11-28"
+        },
+        {
+          "baslik": "Ev Yapımı Çikolatalı Puding (videolu) - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/ev-yapimi-cikolatali-puding-videolu/",
+          "erisim_tarihi": "2026-11-28"
+        }
+      ],
+      "dogrulandi": true,
+      "kaynak_farki": "TEYİT: yemekhane EV YAPIMI puding -> un (GLÜTEN) + yumurta dahil. Alerjenler: Süt + Glüten + Yumurta."
+    },
+    "tatli_kadayif": {
+      "ad": "Kadayıf (Cevizli Tel Kadayıf)",
+      "kategori": "tatli",
+      "icerik": ["kadayıf", "tereyağı", "ceviz", "şeker", "su", "limon"],
+      "kaynaklar": [
+        {
+          "baslik": "Tel Tel Çıtır Çıtır Şerbetli Kadayıf Tatlısı - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/tel-tel-citir-citir-serbetli-kadayif-tatlisi/",
+          "erisim_tarihi": "2026-11-28"
+        },
+        {
+          "baslik": "Kadayıf Tatlısı (Klasik, Cevizli) - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/kadayif-tatlisi-klasik-cevizli/",
+          "erisim_tarihi": "2026-11-28"
+        }
+      ],
+      "dogrulandi": true,
+      "kaynak_farki": "Ceviz yerine antep fıstığı kullanılabilir; ikisi de 'sert kabuklu yemiş'. Alerjenler: glüten (kadayıf), süt (tereyağı), sert kabuklu (ceviz)."
+    },
+    "tatli_baklava": {
+      "ad": "Baklava",
+      "kategori": "tatli",
+      "icerik": ["yufka", "un", "nişasta", "yumurta", "yoğurt", "ceviz", "tereyağı", "sıvı yağ", "şeker", "su", "limon"],
+      "kaynaklar": [
+        {
+          "baslik": "Cevizli Baklava Tarifi - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/cevizli-baklava-tarifi-1057035/",
+          "erisim_tarihi": "2026-11-28"
+        },
+        {
+          "baslik": "Cevizli Baklava - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/cevizli-baklava-2014511/",
+          "erisim_tarihi": "2026-11-28"
+        }
+      ],
+      "dogrulandi": true,
+      "kaynak_farki": "TEYİT: yemekhane EV YAPIMI hamur kullanıyor -> YUMURTA + YOĞURT(süt) dahil. Alerjenler: Glüten + Yumurta + Süt + Sert kabuklu. (Antep usulünde ceviz yerine antep fıstığı — ikisi de sert kabuklu.)"
+    },
+    "yardimci_yemek_pilav": {
+      "ad": "Pirinç Pilavı",
+      "kategori": "yardimci_yemek",
+      "icerik": ["pirinç", "tereyağı", "tuz", "su"],
+      "kaynaklar": [
+        {
+          "baslik": "Tereyağlı Pirinç Pilavı (Tane Tane) - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/tereyagli-pirinc-pilavi-tane-tane/",
+          "erisim_tarihi": "2026-11-28"
+        },
+        {
+          "baslik": "Ölçüsü Şaşmaz Tereyağlı Pirinç Pilavı - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/olcusu-sasmaz-tereyagli-pirinc-pilavi/",
+          "erisim_tarihi": "2026-11-28"
+        }
+      ],
+      "dogrulandi": true,
+      "kaynak_farki": "TEYİT: TEREYAĞI kullanılıyor -> SÜT. ŞEHRİYESİZ sade pirinç -> glüten YOK. Pilav(glutensiz)/bulgur(glutenli) benzer çiftinin farkı burada."
+    },
+    "yardimci_yemek_makarna": {
+      "ad": "Makarna (Salçalı)",
+      "kategori": "yardimci_yemek",
+      "icerik": ["makarna", "domates salçası", "biber salçası", "tereyağı", "nane", "tuz"],
+      "kaynaklar": [
+        {
+          "baslik": "Demleme Usulü Salçalı Makarna - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/demleme-usulu-salcali-makarna/",
+          "erisim_tarihi": "2026-11-28"
+        },
+        {
+          "baslik": "Şipşak Naneli Salçalı Makarna (videolu) - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/sipsak-naneli-salcali-makarna/",
+          "erisim_tarihi": "2026-11-28"
+        }
+      ],
+      "dogrulandi": true,
+      "kaynak_farki": "TEYİT: TEREYAĞI kullanılıyor -> Glüten (makarna) + SÜT."
+    },
+    "yardimci_yemek_bulgur": {
+      "ad": "Bulgur Pilavı",
+      "kategori": "yardimci_yemek",
+      "icerik": ["bulgur", "domates salçası", "biber salçası", "soğan", "biber", "tereyağı", "tuz"],
+      "kaynaklar": [
+        {
+          "baslik": "Bulgur Pilavı Tarifi (videolu) - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/bulgur-pilavi-tarifi/",
+          "erisim_tarihi": "2026-11-28"
+        },
+        {
+          "baslik": "Tam Ölçülü Salçalı Bulgur Pilavı - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/tam-olculu-salcali-bulgur-pilavi/",
+          "erisim_tarihi": "2026-11-28"
+        }
+      ],
+      "dogrulandi": true,
+      "kaynak_farki": "TEYİT: TEREYAĞI kullanılıyor -> Glüten (bulgur=buğday) + SÜT."
+    },
+    "ana_yemek_fasulye": {
+      "ad": "Taze Fasulye (Zeytinyağlı)",
+      "kategori": "ana_yemek",
+      "icerik": ["taze fasulye", "patates", "soğan", "domates", "domates salçası", "sarımsak", "zeytinyağı", "tuz"],
+      "kaynaklar": [
+        {
+          "baslik": "Zeytinyağlı Patatesli Taze Fasulye Tarifi - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/zeytinyagli-patatesli-taze-fasulye-tarifi/",
+          "erisim_tarihi": "2026-11-28"
+        },
+        {
+          "baslik": "Patatesli Taze Fasulye Yemeği - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/patatesli-taze-fasulye-yemegi-9275959/",
+          "erisim_tarihi": "2026-11-28"
+        }
+      ],
+      "dogrulandi": true,
+      "kaynak_farki": "Yemeğimiz TAZE fasulye (yeşil fasulye), kuru değil. Taze fasulye baklagildir ama TGK 14 grubunda değil (sadece yer fıstığı/soya/acı bakla var) -> TGK alerjeni YOK. Etli servis edilirse 'dana eti' eklenir, alerjen değişmez."
+    },
+    "ana_yemek_et_doner": {
+      "ad": "Et Döner",
+      "kategori": "ana_yemek",
+      "icerik": ["dana eti", "patates", "soğan", "sarımsak", "tereyağı", "kimyon", "karabiber", "pul biber", "sıvı yağ", "tuz"],
+      "kaynaklar": [
+        {
+          "baslik": "Ev Yapımı Yumuşacık Et Döner (yoğurtlu terbiye + tereyağı) - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/ev-yapimi-yumusacik-et-doner/",
+          "erisim_tarihi": "2026-11-28"
+        },
+        {
+          "baslik": "Et Döner (Et Dürüm) - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/et-doner-et-durum/",
+          "erisim_tarihi": "2026-11-28"
+        }
+      ],
+      "olasi_alerjenler": [
+        {"malzeme": "soya", "kosul": "Hazır/paketli döner ise (dolgu/bağlayıcı olarak soya proteini eklenebilir)"}
+      ],
+      "dogrulandi": true,
+      "kaynak_farki": "KESİN alerjen: SÜT — döner TEREYAĞI ile hazırlanıyor (yağdan). Bilgi: bazı tariflerde ayrıca yoğurtla da terbiye edilir ama bu değişkendir; süt zaten tereyağından kesin olduğu için sonucu etkilemez. OLASI: hazır/paketli dönerse soya proteini. Yanında patates (garnitür) dönerin kutusuna dahil, ayrı kutu yok."
+    },
+    "ana_yemek_bezelye": {
+      "ad": "Bezelye (Etli)",
+      "kategori": "ana_yemek",
+      "icerik": ["bezelye", "dana eti", "patates", "havuç", "soğan", "domates salçası", "biber salçası", "zeytinyağı", "pul biber", "tuz"],
+      "kaynaklar": [
+        {
+          "baslik": "Etli Bezelye Yemeği (Patatesli Havuçlu) - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/etli-bezelye-yemegi-patatesli-havuclu/",
+          "erisim_tarihi": "2026-11-28"
+        },
+        {
+          "baslik": "Etli Bezelye Tarifi (videolu) - Nefis Yemek Tarifleri",
+          "url": "https://www.nefisyemektarifleri.com/etli-bezelye-tarifi/",
+          "erisim_tarihi": "2026-11-28"
+        }
+      ],
+      "dogrulandi": true,
+      "kaynak_farki": "Temel malzemelerde TGK alerjeni YOK. Etsiz (zeytinyağlı) servis edilirse 'dana eti' çıkar. Esma: etli/etsiz servis teyit."
+    }
+  }
+}

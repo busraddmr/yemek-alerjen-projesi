@@ -8,11 +8,13 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:image_picker/image_picker.dart';
 import 'api.dart';
 import 'bilesenler.dart';
+import 'cihaz/cihaz_analiz.dart';
+import 'cihaz/web_kayit.dart';
 import 'tema.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await sunucuUrlYukle();
+  webPluginKaydiniYap();
   runApp(const YemekApp());
 }
 
@@ -40,20 +42,21 @@ class AnaEkran extends StatefulWidget {
 }
 
 class _AnaEkranState extends State<AnaEkran> {
+  final _motor = CihazMotoru(); // cihaz üzerinde çalışır — internet gerekmez
   Uint8List? _foto; // dosya yolu değil bayt: web'de de çalışsın
   double _oran = 4 / 3; // fotoğrafın en/boy oranı — kutuları doğru yere koymak için
   List<Tespit>? _sonuclar;
-  String? _model;   // cevabı veren ağırlık (sunucudan gelir, gömülü değil)
+  String? _model;   // cevabı veren ağırlık
   int? _sureMs;     // o fotoğrafın analiz süresi
   bool _yukleniyor = false;
   String? _hata;
-  bool? _sunucuOk; // null = kontrol ediliyor
+  bool? _modelHazir; // null = yükleniyor
   final _kaydirma = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    _sunucuKontrol();
+    _modeliYukle();
     // Tarayıcıda ?ornek=1 ile açılırsa örnek tepsiyi otomatik analiz et
     // (PC'den tasarım önizlemesi ve ekran görüntüsü için).
     if (kIsWeb && Uri.base.queryParameters['ornek'] == '1') {
@@ -67,10 +70,14 @@ class _AnaEkranState extends State<AnaEkran> {
     super.dispose();
   }
 
-  Future<void> _sunucuKontrol() async {
-    setState(() => _sunucuOk = null);
-    final ok = await sunucuyuDene();
-    if (mounted) setState(() => _sunucuOk = ok);
+  Future<void> _modeliYukle() async {
+    setState(() => _modelHazir = null);
+    try {
+      await _motor.hazirla();
+      if (mounted) setState(() => _modelHazir = true);
+    } catch (_) {
+      if (mounted) setState(() => _modelHazir = false);
+    }
   }
 
   Future<void> _secVeAnaliz(ImageSource kaynak) async {
@@ -105,12 +112,12 @@ class _AnaEkranState extends State<AnaEkran> {
       _yukleniyor = true;
     });
     try {
-      final sonuc = await analizEt(baytlar, dosyaAdi: ad);
+      final sonuc = await _motor.analizEt(baytlar);
       setState(() {
         _sonuclar = sonuc.tespitler;
         _model = sonuc.model;
         _sureMs = sonuc.sureMs;
-        _sunucuOk = true;
+        _modelHazir = true;
       });
       // Yalnız web önizlemesi: ?alt=1 ise sayfanın altını göster.
       if (kIsWeb && Uri.base.queryParameters['alt'] == '1') {
@@ -121,63 +128,10 @@ class _AnaEkranState extends State<AnaEkran> {
         });
       }
     } catch (e) {
-      setState(() {
-        _hata = '$e';
-        _sunucuOk = false;
-      });
+      setState(() => _hata = '$e');
     } finally {
       setState(() => _yukleniyor = false);
     }
-  }
-
-  Future<void> _ayarlar() async {
-    final kontrol = TextEditingController(text: sunucuUrl);
-    String? durum;
-    await showDialog(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setD) => AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          title: const Text('Sunucu adresi'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(
-              controller: kontrol,
-              keyboardType: TextInputType.url,
-              decoration: InputDecoration(
-                hintText: 'http://192.168.1.110:8000',
-                helperText: 'Laptopun IP\'si (ipconfig → IPv4)',
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14)),
-              ),
-            ),
-            if (durum != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(durum!),
-              ),
-          ]),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Kapat')),
-            FilledButton(
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-              onPressed: () async {
-                await sunucuUrlKaydet(kontrol.text);
-                setD(() => durum = 'Deneniyor...');
-                final ok = await sunucuyuDene();
-                setD(() => durum = ok
-                    ? '✅ Sunucuya bağlandı'
-                    : '❌ Ulaşılamadı (IP / Wi-Fi / sunucu açık mı?)');
-              },
-              child: const Text('Kaydet ve dene'),
-            ),
-          ],
-        ),
-      ),
-    );
-    _sunucuKontrol();
   }
 
   @override
@@ -191,8 +145,7 @@ class _AnaEkranState extends State<AnaEkran> {
 
     return Scaffold(
       body: Column(children: [
-        UstBaslik(
-            sunucuOk: _sunucuOk, onAyar: _ayarlar, onYenile: _sunucuKontrol),
+        UstBaslik(modelHazir: _modelHazir, onYenile: _modeliYukle),
         Expanded(
           child: Center(
             child: ConstrainedBox(
@@ -241,7 +194,7 @@ class _AnaEkranState extends State<AnaEkran> {
                     ),
                   if (_hata != null) ...[
                     const SizedBox(height: 14),
-                    HataKarti(mesaj: _hata!, onAyar: _ayarlar),
+                    HataKarti(mesaj: _hata!, onYenile: _modeliYukle),
                   ],
                   if (sonuclar != null) ...[
                     const SizedBox(height: 14),

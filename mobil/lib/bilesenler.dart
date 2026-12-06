@@ -8,24 +8,19 @@ import 'tema.dart';
 // Üst başlık — marka + sunucu durumu
 // ---------------------------------------------------------------------------
 class UstBaslik extends StatelessWidget {
-  final bool? sunucuOk; // null = kontrol ediliyor
-  final VoidCallback onAyar;
+  final bool? modelHazir; // null = yükleniyor; cihaz üzerinde çalışır, internet gerekmez
   final VoidCallback onYenile;
-  const UstBaslik(
-      {super.key,
-      required this.sunucuOk,
-      required this.onAyar,
-      required this.onYenile});
+  const UstBaslik({super.key, required this.modelHazir, required this.onYenile});
 
   @override
   Widget build(BuildContext context) {
-    final (nokta, metin) = switch (sunucuOk) {
-      true => (const Color(0xFF4ADE80), 'Sunucu bağlı'),
+    final (nokta, metin) = switch (modelHazir) {
+      true => (const Color(0xFF4ADE80), 'Model hazır · cihazda çalışıyor'),
       false => (
           const Color(0xFFFCA5A5),
-          'Sunucuya ulaşılamıyor · dokun, tekrar dene'
+          'Model yüklenemedi · dokun, tekrar dene'
         ),
-      null => (Colors.white70, 'Sunucu kontrol ediliyor...'),
+      null => (Colors.white70, 'Model yükleniyor...'),
     };
     return Container(
       decoration: const BoxDecoration(
@@ -74,11 +69,6 @@ class UstBaslik extends StatelessWidget {
                                   color: Colors.white70, fontSize: 13.5)),
                         ],
                       ),
-                    ),
-                    IconButton(
-                      tooltip: 'Sunucu ayarı',
-                      onPressed: onAyar,
-                      icon: const Icon(Icons.tune, color: Colors.white),
                     ),
                   ]),
                   const SizedBox(height: 16),
@@ -866,8 +856,8 @@ class BolumBasligi extends StatelessWidget {
 
 class HataKarti extends StatelessWidget {
   final String mesaj;
-  final VoidCallback onAyar;
-  const HataKarti({super.key, required this.mesaj, required this.onAyar});
+  final VoidCallback onYenile;
+  const HataKarti({super.key, required this.mesaj, required this.onYenile});
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -879,9 +869,9 @@ class HataKarti extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Row(children: [
-          Icon(Icons.cloud_off, color: Renk.tehlike),
+          Icon(Icons.error_outline, color: Renk.tehlike),
           SizedBox(width: 10),
-          Text('Sunucuya ulaşılamadı',
+          Text('Model çalıştırılamadı',
               style: TextStyle(
                   fontWeight: FontWeight.w800,
                   color: Renk.tehlikeKoyu,
@@ -889,17 +879,17 @@ class HataKarti extends StatelessWidget {
         ]),
         const SizedBox(height: 6),
         const Text(
-            'Laptop ve telefon aynı ağda mı, sunucu açık mı? IP adresini '
-            'ayarlardan kontrol edin.',
+            'Cihazda model dosyası yüklenemedi veya fotoğraf çözümlenemedi. '
+            'Tekrar deneyin; sorun sürerse uygulamayı yeniden başlatın.',
             style: TextStyle(fontSize: 13, color: Renk.murekkep, height: 1.35)),
         const SizedBox(height: 4),
         Text(mesaj, style: const TextStyle(fontSize: 11.5, color: Renk.soluk)),
         Align(
           alignment: Alignment.centerRight,
           child: TextButton.icon(
-              onPressed: onAyar,
-              icon: const Icon(Icons.tune),
-              label: const Text('Sunucu ayarı')),
+              onPressed: onYenile,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Tekrar dene')),
         ),
       ]),
     );

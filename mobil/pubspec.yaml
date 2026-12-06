@@ -10,8 +10,12 @@ dependencies:
   flutter:
     sdk: flutter
   image_picker: ^1.1.2   # kamera / galeri
-  http: ^1.2.2           # sunucuya fotoğraf gönderme
+  http: ^1.2.2           # sunucuya fotoğraf gönderme (yedek/karşılaştırma modu)
   shared_preferences: ^2.3.2  # sunucu IP'sini telefonda saklama
+  flutter_onnxruntime: ^1.4.0  # CİHAZ ÜZERİNDE çıkarım — internet/sunucu gerekmez
+  flutter_web_plugins:         # web_kayit_web.dart: eklenti kaydı elle yapılıyor (bkz. dosya içi not)
+    sdk: flutter
+  image: ^4.3.0          # letterbox ön-işleme — saf Dart, piksel-kesin, web'de de çalışır
 
 dev_dependencies:
   flutter_test:
@@ -22,6 +26,11 @@ flutter:
   uses-material-design: true
   assets:
     - assets/ornek_tepsi.jpg   # "Örnek tepsiyle dene" — gerçek sunucuya gönderilir
+    - assets/model/best.onnx  # cihaz üzerinde çalışan model (YOLOv8m, 14 sınıf)
+    - assets/veritabani/alerjen_gruplari.json
+    - assets/veritabani/icerik_alerjen.json
+    - assets/veritabani/yemekler.json
+    - assets/veritabani/ek_duyarliliklar.json
   # Plus Jakarta Sans GÖMÜLÜ (internet gerektirmez — google_fonts paketi
   # çalışma anında CDN'den indirirdi, offline/APK demo için uygun değildi).
   fonts:

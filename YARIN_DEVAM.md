@@ -1,5 +1,47 @@
 # Devir Notu — Projeyi Devralan İçin
 
+## 🚨 6 Aralık gece — MOBİL ARTIK TAMAMEN OFFLINE (büyük mimari değişiklik)
+
+Mobil uygulama artık **laptop/sunucuya hiç ihtiyaç duymadan**, modeli
+**telefonun kendi işlemcisinde** (ONNX Runtime ile) çalıştırıyor. Aynı
+Wi-Fi/hotspot zorunluluğu kalktı — APK tek başına çalışır.
+
+- **Nasıl:** `best.pt` → `best.onnx`'e çevrildi (ultralytics export), Flutter'a
+  `flutter_onnxruntime` paketiyle gömüldü. YOLO kutu çözme + sınıf-başına NMS +
+  top-2 türetme (`sunucu/model.py`'deki mantık) ve eşik/kategori/alerjen
+  mantığı (`sunucu/main.py` + `alerjen_hesapla.py`) **birebir Dart'a taşındı**:
+  `mobil/lib/cihaz/model_calistir.dart` ve `alerjen_motoru.dart`.
+  Alerjen JSON'ları (`veritabani/*.json`) `mobil/assets/veritabani/` altına
+  gömüldü.
+- **Doğrulama:** Python'da ONNX çıktısı elle decode edilip ultralytics'in
+  kendi `predict()` sonucuyla karşılaştırıldı (aynı 3 tespit, çok yakın güven
+  — bkz. commit mesajı). Web'de (`flutter build web` + headless Chrome)
+  gerçek örnek tepsiyle uçtan uca denendi: Puding %93, Makarna %75,
+  tanınmayan ana yemek doğru şekilde adsız/alerjensiz kaldı.
+- **APK artık ~200 MB** (model + ONNX Runtime native kütüphaneleri gömülü
+  olduğu için büyüdü — beklenen, sorun değil).
+- **⚠️ ÖNEMLİ KISIT:** Cihazdaki model hâlâ eski **`best.pt`** (YOLOv8m,
+  mAP50 %92,0) — yeni 4 aday modelden (`yolo11m_arttırılmıs` vb.) hiçbiri bu
+  makinede yok (`.pt` dosyaları `.gitignore`'da, GitHub'a hiç gitmedi).
+  Takım `yolo11m_arttırılmıs`'ı mobilde kullanmak isterse, o ağırlığı önce
+  ONNX'e çevirip (`model.export(format='onnx')`) `mobil/assets/model/best.onnx`
+  yerine koyup `mobil/lib/cihaz/model_calistir.dart`'taki `cihazSiniflari`
+  listesini o modelin kendi sınıf sırasıyla güncellemek gerekir (sıra
+  tuzağı — bkz. aşağıdaki "Dikkat" bölümü, burada da geçerli).
+- **Sunucu modu TAMAMEN SİLİNMEDİ**, sadece mobil uygulama artık ona
+  bağlanmıyor. `sunucu/`, `model_sec.py`, `MODEL_SKORLARI.md` §3 mobil saha
+  testi akışı hâlâ çalışıyor — 4 modeli karşılaştırmak için hâlâ o yöntem
+  kullanılabilir (ayrı bir "sunucu modu" APK'sı gerekirse `api.dart`'taki
+  `analizEt()` fonksiyonu hâlâ duruyor, sadece `main.dart` artık onu
+  çağırmıyor).
+- **Web önizleme notu:** `mobil/web/index.html`'e `ort.min.js` CDN script'i
+  eklendi — SADECE tarayıcıda deneme/ekran görüntüsü içindir, Android/iOS
+  native ONNX Runtime kullandığı için bu dosyaya hiç ihtiyaç duymaz.
+- Testler: 29/29 Python + 8/8 Flutter + `flutter analyze` temiz.
+
+---
+
+
 > Son güncelleme: **6 Aralık 2026 sabahı.** Bu dosyayı oku, sonra işe başla.
 > Ayrıntılı geçmiş: `ILERLEME.md`. Proje özeti ve sunum içeriği:
 > `GENEL_OZET_VE_SUNUM.md`.
