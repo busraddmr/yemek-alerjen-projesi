@@ -44,6 +44,30 @@ Her adım (olumlu ✅ / olumsuz ⚠️/❌) buraya kaydedilir. En yeni en üstte
       Kullanım: `python 02_sizinti_kontrol.py <evren_veri_klasoru>`
       Veri elde yoksa indirmeden hesap yapan mod: `--tepsi-basina <k>`.
 
+- 🔴🔴🔴 **BEZELYE: 342 FOTOĞRAF VAR AMA MODELE 4 TANE ULAŞMIŞ.**
+      Büşra: EVREN'de `ana_yemek_bezelye` sınıfında **342 fotoğraf** var.
+      Ama karışıklık matrisinde bezelye **4 nesne**.
+      Hesap: matris 3.203 nesne (≈ doğrulama kümesi, verinin ~%20'si) →
+      342 fotoğrafın %20'si ≈ **68 bezelye beklenir**, gözlenen **4**.
+      **~17 kat fark; etiketlerin ~%1'i eğitime girmiş.**
+
+      **Bu teşhisi değiştiriyor:** sorun "veri toplanmamış" değil,
+      **etiketleme → eğitim arası boru hattı.** Düzeltilirse yeni fotoğraf
+      çekmeden bezelye çalışır hale gelebilir. Öncelik buraya kaydı.
+
+      **EVREN'de bakılacak 3 şey:**
+      1. 342 neyin sayısı — yüklenen foto mu, *kutulanmış/onaylanmış* etiket mi?
+         (Foto yüklenip annotation yapılmamış olabilir.)
+      2. `yolo8_m_v2` hangi veri seti SÜRÜMÜYLE eğitildi? (Köken/Ayarlar)
+         Bezelyeler o sürüme girmiş mi, sonradan mı eklendi?
+      3. Veri setinde sınıf başına ETİKET (kutu) sayısı, train/val/test kırılımı.
+
+      **Elenen ihtimal:** genel sınıf id kayması olsaydı tüm sınıflar bozulurdu;
+      9 sınıf %95-100 olduğuna göre global kayma YOK. Sadece bezelyeyi
+      etkileyen bir şey var.
+      **Şüpheli:** `yan_urun_diger` 1.220 etiketle toplamın %38'i — anormal
+      derecede büyük. Bezelyeler oraya düşmüş olabilir, kontrol edilmeli.
+
 - 🔴🔴 **BEZELYE TESTİ YAPILDI — EN CİDDİ BULGU.** İki gerçek bezelye tepsisi
       denendi, **iki farklı sonuç** çıktı:
 

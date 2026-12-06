@@ -275,7 +275,18 @@ python -m pytest -q                          # 19/19 test
    bağımsızlığı da korumaktadır." Hocaya da bu cümleyle anlatılır — "biz bunu
    düşündük ve kontrol ettik" demek rapor için değerli.
 
-2a. 🔴🔴 **EN ÖNCELİKLİ İŞ: BEZELYE VERİSİ TOPLAYIP YENİDEN EĞİTMEK.**
+2a-0. 🔴🔴🔴 **ÖNCE BUNU ÇÖZ: 342 bezelye fotoğrafı var ama modele 4 ulaşmış.**
+   EVREN'de `ana_yemek_bezelye` sınıfında 342 foto var; karışıklık matrisinde
+   4 nesne. Beklenen ~68 (342'nin %20'si). **~17 kat fark.**
+   Yani sorun veri eksikliği DEĞİL, **etiketleme→eğitim boru hattı.**
+   Düzeltilirse yeni foto çekmeden bezelye çalışabilir.
+   **EVREN'de bak:** (1) 342 yüklenen foto mu, kutulanmış etiket mi?
+   (2) `yolo8_m_v2` hangi veri seti sürümüyle eğitildi, bezelyeler o sürümde
+   var mı? (3) Sınıf başına ETİKET sayısı + train/val/test kırılımı.
+   Şüpheli: `yan_urun_diger` 1.220 etiketle toplamın %38'i — bezelyeler oraya
+   düşmüş olabilir.
+
+2a. 🔴🔴 **Yukarıdaki çözülmezse: BEZELYE VERİSİ TOPLAYIP YENİDEN EĞİTMEK.**
    Test edildi: bezelye tepsisine **%93 güvenle "Taze Fasulye (Zeytinyağlı)"**
    dedi. Bezelye ETLİ, fasulye zeytinyağlı → **sığır eti uyarısı yutuldu.**
    Güven yüksek olduğu için eşikler yakalayamıyor. İkinci fotoğrafta ise %27
