@@ -171,57 +171,52 @@ göstermektedir.
 
 Karışıklık matrisinden sınıf bazında Duyarlılık (Recall) ve Kesinlik
 (Precision) değerleri ile sınıfların doğrulama kümesindeki örnek sayıları
-aşağıda verilmiştir (toplam 3.203 etiketli nesne):
+aşağıda verilmiştir (toplam 3.852 etiketli nesne):
 
 | Sınıf | Örnek | Duyarlılık | Kesinlik |
 |---|---|---|---|
-| ana_yemek_et_doner | 86 | %100 | %97,7 |
-| ana_yemek_fasulye | 98 | %100 | %96,1 |
-| ana_yemek_bezelye | **4** | **%0** | — |
-| ana_yemek_diger | **6** | **%0** | — |
+| ana_yemek_bezelye | 199 | %94,5 | %94,5 |
+| ana_yemek_diger | 453 | %98,7 | %95,9 |
+| ana_yemek_et_doner | 87 | %98,9 | %97,7 |
+| ana_yemek_fasulye | 101 | %97,0 | %96,1 |
 | corba_diger | 443 | %98,6 | %98,0 |
 | tatli_baklava | 190 | %98,4 | %94,9 |
-| tatli_kadayif | 171 | %98,8 | %98,8 |
-| tatli_puding | 96 | %97,9 | %96,9 |
 | tatli_diger | 247 | %94,3 | %94,3 |
-| yan_urun_diger | **1.220** | %96,8 | %95,2 |
+| tatli_kadayif | 172 | %98,3 | %98,8 |
+| tatli_puding | 96 | %97,9 | %96,9 |
+| yan_urun_diger | 1.220 | %96,8 | %95,2 |
+| yardimci_yemek_bulgur | 174 | %97,1 | %96,0 |
+| yardimci_yemek_diger | 2 | %0 | %0 |
+| yardimci_yemek_makarna | 235 | %98,7 | %97,9 |
 | yardimci_yemek_pilav | 233 | %99,1 | %97,9 |
-| yardimci_yemek_makarna | 234 | %99,1 | %97,9 |
-| yardimci_yemek_bulgur | 173 | %97,7 | %96,0 |
-| yardimci_yemek_diger | **2** | **%0** | %0 |
 
-**Sınıf dengesizliği.** Örnek sayıları sınıflar arasında aşırı dengesizdir:
-`yan_urun_diger` tek başına tüm etiketlerin %38'ini oluştururken, üç sınıf
-(`ana_yemek_bezelye`, `ana_yemek_diger`, `yardimci_yemek_diger`) toplamda 12
-örnekle temsil edilmektedir. Bu nedenle genel mAP değeri büyük ölçüde çok
-örnekli sınıfların başarımını yansıtmakta, az örnekli sınıfların durumunu
-gizlemektedir. Raporlanan %92,0'lik mAP@50 bu kısıt altında okunmalıdır.
+**Ondört sınıfın on üçünde Duyarlılık %94,3–%99,1, Kesinlik %94,3–%98,8
+aralığındadır.** Projenin tasarım hedefleri olan üst kategori ≥%85 ve alt sınıf
+≥%75 değerleri tüm bu sınıflarda aşılmıştır. Karışması beklenen sınıf
+çiftlerinde (pilav↔bulgur, kadayıf↔baklava, bezelye↔fasulye) anlamlı bir
+bozulma gözlenmemiştir; matristeki hataların büyük bölümü sınıflar arası
+karışma değil, arka plan ile karışmadır (toplam 111 yanlış pozitif, 60
+kaçırma). Sınıflar arası en belirgin karışma `ana_yemek_bezelye` ile
+`ana_yemek_diger` arasındadır (7 örnek).
 
-**Yeterli örneğe sahip sınıflarda başarım yüksektir:** 50'den fazla örneği olan
-dokuz sınıfın tamamında Duyarlılık %94,3–%100, Kesinlik %94,3–%98,8 aralığında
-kalmıştır. Beklenen karışmalar (pilav↔bulgur, kadayıf↔baklava) gözlenmemiştir;
-matristeki hataların büyük kısmı sınıflar arası karışma değil, arka plan ile
-karışmadır (ör. `yan_urun_diger` için 35 kaçırma, 49 yanlış pozitif).
+**İstisna: `yardimci_yemek_diger`.** Bu sınıfın doğrulama kümesinde yalnızca 2
+örneği bulunmakta ve ikisi de tespit edilememektedir. Örnek sayısı istatistiksel
+değerlendirme için yetersiz olduğundan bu değer sınıfın gerçek başarımı olarak
+yorumlanamaz; bulgu, veri toplama aşamasında bu sınıfın yeterince temsil
+edilmemesinin bir sonucudur.
 
-**Az örnekli üç sınıfta Duyarlılık sıfırdır.** `yardimci_yemek_diger` (2 örnek)
-ve `ana_yemek_diger` (6 örnek) için bu sonuç örnek sayısının değerlendirme için
-yetersiz olmasından kaynaklanmaktadır ve metrik olarak yorumlanabilir
-değildir. Ancak **`ana_yemek_bezelye` (4 örnek) tanımlı bir ana yemektir**;
-reçetesi ve alerjen türetimi sistemde mevcuttur. Model bu yemeği doğrulama
-kümesinde tespit edememiştir; dolayısıyla sistem bezelye içeren bir tepside
-yemek adı üretemeyecek, tespit `kategori_belirsiz` durumuna düşecektir. Bu,
-güvenlik açısından hatalı bir uyarı üretmekten iyidir (sistem yanlış bilgi
-vermez), fakat işlevsel bir eksikliktir ve veri toplama aşamasında bu yemeğin
-yetersiz temsil edilmesinden kaynaklanmaktadır.
-
-> **Not — iki ölçümün farkı.** Sınıf bazlı çubuk grafikte bu sınıflar yüksek
-> AP@50 ile görünmektedir. Bunun nedeni AP@50'nin tüm güven eşikleri üzerinden
-> integral alması, karışıklık matrisinin ise sabit bir güven eşiğinde (tipik
-> olarak 0,25) hesaplanmasıdır. Model bu sınıfları muhtemelen düşük güvenle
-> tespit etmektedir. Sistemin τ1 = 0,60 eşiği göz önüne alındığında, pratikte
-> bu tespitler yemek adı üretmeyecektir.
+**Sınıf dengesizliği.** Örnek sayıları sınıflar arasında dengeli değildir:
+`yan_urun_diger` tek başına tüm etiketlerin yaklaşık %32'sini oluşturmaktadır.
+Genel mAP değeri bu nedenle çok örnekli sınıfların başarımını daha güçlü
+yansıtmaktadır. Buna karşılık az örnekli sınıfların da (ör. `tatli_puding`, 96
+örnek) yüksek başarım göstermesi, dengesizliğin sonuçları ciddi biçimde
+çarpıtmadığına işaret etmektedir.
 
 ### 6.2d "Diğer" sınıflarının güvenlik rolü
+
+`ana_yemek_diger`, `tatli_diger`, `corba_diger` ve `yan_urun_diger` sınıfları
+başarıyla öğrenilmiştir (Duyarlılık %96,8–%98,7). `yardimci_yemek_diger` ise 2
+örnekle temsil edilmekte ve tespit edilememektedir.
 
 "Diğer" sınıfları bu sistemde yalnızca
 bir sınıflandırma kolaylığı değil, emniyet mekanizmasıdır: tanımlı olmayan bir
@@ -248,10 +243,10 @@ başarısızlığın etkisini kısmen telafi etmektedir.
 
 ### 6.2e Bezelye vakası — güvenli olmayan bir hata örneği
 
-§6.2c'de `ana_yemek_bezelye` sınıfının doğrulama kümesinde tespit edilemediği
-belirtilmişti. Bu durumun sahadaki sonucunu incelemek için, bezelye içeren iki
-gerçek tepsi fotoğrafı sisteme verilmiştir. **İki fotoğraf iki farklı davranış
-üretmiştir.**
+`ana_yemek_bezelye` sınıfı doğrulama kümesinde %94,5 Duyarlılık ile başarılı
+görünmektedir (§6.2c). Buna karşılık, eğitim ve doğrulama kümelerinin dışında
+yeni çekilen iki bezelye fotoğrafında sistem her ikisinde de doğru sonuç
+üretememiştir. **İki fotoğraf iki farklı hata biçimi göstermiştir.**
 
 **Vaka 1 (`tepsi_02`).** Sistem bezelye tabağını **%93,1 güvenle "Taze Fasulye
 (Zeytinyağlı)"** olarak tanımlamıştır. Güven değeri τ1 = 0,60 eşiğinin çok
@@ -284,12 +279,23 @@ durumlarda** koruma sağladığını, modelin yanıldığı hâlde yüksek güve
 durumlarda ise koruma sağlamadığını göstermektedir. Eşik mekanizması bir
 yedektir; sınıf başına yeterli eğitim verisinin yerini tutmaz.
 
-Düşük güven eşiğinde (0,02) yapılan taramada Vaka 1 görüntüsünde
-`ana_yemek_bezelye` hiçbir aday kutuda yer almamıştır. Bu nedenle ikinci en
-olası sınıfı gösterme (`kararsiz` durumu) gibi bir çıkarım katmanı iyileştirmesi
-de bu hatayı yakalayamazdı. **Çözüm model düzeyinde değil, veri düzeyindedir:**
-`ana_yemek_bezelye` sınıfı için hedefli veri toplanması ve yeniden eğitim
-gerekmektedir.
+Hatanın kaynağını belirlemek için iki ek inceleme yapılmıştır. Birincisinde
+güven eşiği 0,02'ye indirilmiş, Vaka 1 görüntüsünde `ana_yemek_bezelye` hiçbir
+aday kutuda yer almamıştır; dolayısıyla ikinci en olası sınıfı gösterme
+(`kararsiz` durumu) gibi bir çıkarım katmanı iyileştirmesi bu hatayı
+yakalayamazdı. İkincisinde görüntü 90°, 180° ve 270° döndürülerek yeniden
+değerlendirilmiş, `ana_yemek_bezelye` hiçbir yönelimde ortaya çıkmamış,
+`ana_yemek_fasulye` tahmini ise %93,1'den %48,9–%80,7 aralığına gerilemiştir.
+Hata bu nedenle görüntü yönelimine bağlı değildir.
+
+**Yorum.** Doğrulama başarımı ile bu iki gözlem arasındaki fark, sınıfın
+sistematik olarak öğrenilmediğini değil, **bu servisin görsel olarak
+`ana_yemek_fasulye` sınıfına yakın olduğunu** düşündürmektedir: her iki yemek de
+kırmızı salçalı sosta patates ve havuç küpleriyle servis edilen baklagil
+yemekleridir. İki fotoğraf genelleme yapmak için yeterli bir örneklem
+oluşturmaz; ancak sonucun yönü, dağılım dışı (out-of-distribution) servislerde
+başarımın doğrulama kümesindeki kadar yüksek olmayabileceğine işaret eder ve
+bu, raporlanan metriklerin okunmasında göz önünde bulundurulmalıdır.
 
 Görseller: `rapor/gorseller/tepsi_02_bezelye_tespit.png` ve
 `tepsi_03_bezelye_tespit.png`.
@@ -300,10 +306,9 @@ Görseller: `rapor/gorseller/tepsi_02_bezelye_tespit.png` ve
 > çerçevelenmesi gerekir; bu aynı zamanda raporda belirtilecek bir sınırlılıktır.
 
 ### 6.3 Doldurulacaklar
-- Bezelye ile gerçek bir tepsi fotoğrafı çekilip sistemde denenmeli: model
-  gerçekten bulamıyor mu, yoksa düşük güvenle mi buluyor? (§6.2c notu)
-- `yardimci_yemek_diger` ve `ana_yemek_diger` çubuklarının EVREN'deki kesin
-  AP@50 değerleri (fareyle üzerine gelince çıkar) — §6.2c notunu doğrulamak için.
+- Daha fazla dağılım dışı (yeni çekilmiş) tepsi fotoğrafıyla deneme — özellikle
+  bezelye/fasulye ayrımı için; iki örnek genelleme için yetersizdir (§6.2e).
+- `yardimci_yemek_diger` sınıfı için hedefli veri toplanması (2 örnek).
 - gidav2/v2'deki 4.804 görsel ile matristeki 3.203 etiketli nesne arasındaki
   ilişki: görsel sayısı mı, nesne sayısı mı, artırma dahil mi?
 - **Eşik grafiği (md.11):** τ1/τ2/δ taramasının eğrisi + seçilen nokta gerekçesi

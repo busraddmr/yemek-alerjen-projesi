@@ -44,89 +44,74 @@ Her adım (olumlu ✅ / olumsuz ⚠️/❌) buraya kaydedilir. En yeni en üstte
       Kullanım: `python 02_sizinti_kontrol.py <evren_veri_klasoru>`
       Veri elde yoksa indirmeden hesap yapan mod: `--tepsi-basina <k>`.
 
-- 🔴🔴🔴 **BEZELYE: 342 FOTOĞRAF VAR AMA MODELE 4 TANE ULAŞMIŞ.**
-      Büşra: EVREN'de `ana_yemek_bezelye` sınıfında **342 fotoğraf** var.
-      Ama karışıklık matrisinde bezelye **4 nesne**.
-      Hesap: matris 3.203 nesne (≈ doğrulama kümesi, verinin ~%20'si) →
-      342 fotoğrafın %20'si ≈ **68 bezelye beklenir**, gözlenen **4**.
-      **~17 kat fark; etiketlerin ~%1'i eğitime girmiş.**
+- ✅ **SINIF BAZLI METRİKLER (TAM MATRİS) — MODEL SAĞLIKLI.**
+      ⚠️ Düzeltme: önce gelen ekran görüntüsü ÜSTTEN KIRPIKTI, `ana_yemek_bezelye`
+      ve `ana_yemek_diger` satırları görünmüyordu. O kırpık görüntüden
+      "bezelye Recall %0", "342 foto var ama 4 ulaşmış", "etiketleme boru hattı
+      bozuk" sonuçları çıkarılmıştı — **hepsi yanlıştı, geçersiz.**
 
-      **Bu teşhisi değiştiriyor:** sorun "veri toplanmamış" değil,
-      **etiketleme → eğitim arası boru hattı.** Düzeltilirse yeni fotoğraf
-      çekmeden bezelye çalışır hale gelebilir. Öncelik buraya kaydı.
+      Tam matristen gerçek tablo (3.852 etiketli nesne, rapor §6.2c):
+      | Sınıf | Örnek | Duyarlılık | Kesinlik |
+      |---|---|---|---|
+      | ana_yemek_bezelye | 199 | %94,5 | %94,5 |
+      | ana_yemek_diger | 453 | %98,7 | %95,9 |
+      | ana_yemek_et_doner | 87 | %98,9 | %97,7 |
+      | ana_yemek_fasulye | 101 | %97,0 | %96,1 |
+      | corba_diger | 443 | %98,6 | %98,0 |
+      | tatli_baklava | 190 | %98,4 | %94,9 |
+      | tatli_diger | 247 | %94,3 | %94,3 |
+      | tatli_kadayif | 172 | %98,3 | %98,8 |
+      | tatli_puding | 96 | %97,9 | %96,9 |
+      | yan_urun_diger | 1.220 | %96,8 | %95,2 |
+      | yardimci_yemek_bulgur | 174 | %97,1 | %96,0 |
+      | yardimci_yemek_diger | 2 | %0 | %0 |
+      | yardimci_yemek_makarna | 235 | %98,7 | %97,9 |
+      | yardimci_yemek_pilav | 233 | %99,1 | %97,9 |
 
-      **EVREN'de bakılacak 3 şey:**
-      1. 342 neyin sayısı — yüklenen foto mu, *kutulanmış/onaylanmış* etiket mi?
-         (Foto yüklenip annotation yapılmamış olabilir.)
-      2. `yolo8_m_v2` hangi veri seti SÜRÜMÜYLE eğitildi? (Köken/Ayarlar)
-         Bezelyeler o sürüme girmiş mi, sonradan mı eklendi?
-      3. Veri setinde sınıf başına ETİKET (kutu) sayısı, train/val/test kırılımı.
+      **14 sınıfın 13'ü %94,3-%99,1.** Hedefler (üst ≥%85, alt ≥%75) fazlasıyla
+      aşıldı. Korkulan karışmalar (pilav↔bulgur, kadayıf↔baklava,
+      bezelye↔fasulye) YOK. Hataların çoğu sınıflar arası değil arka planla
+      (111 yanlış pozitif, 60 kaçırma). Tek gerçek eksik:
+      `yardimci_yemek_diger` (2 örnek) — Büşra "takma, 10 foto falan vardı"
+      dedi, haklı, metrik anlamsız.
 
-      **Elenen ihtimal:** genel sınıf id kayması olsaydı tüm sınıflar bozulurdu;
-      9 sınıf %95-100 olduğuna göre global kayma YOK. Sadece bezelyeyi
-      etkileyen bir şey var.
-      **Şüpheli:** `yan_urun_diger` 1.220 etiketle toplamın %38'i — anormal
-      derecede büyük. Bezelyeler oraya düşmüş olabilir, kontrol edilmeli.
+      **Ders (kendime):** kırpılmış ekran görüntüsünden metrik okuma. Eksik
+      satır = uydurulmuş teşhis. Tam görüntü istenmeli.
 
-- 🔴🔴 **BEZELYE TESTİ YAPILDI — EN CİDDİ BULGU.** İki gerçek bezelye tepsisi
-      denendi, **iki farklı sonuç** çıktı:
+- ⚠️ **BEZELYE SAHA TESTİ — doğrulama iyi ama 2 yeni fotoda başarısız.**
+      Bezelye doğrulamada %94,5 Duyarlılık (yukarıdaki tablo). Buna rağmen
+      eğitim/doğrulama dışında yeni çekilen iki bezelye fotoğrafında da
+      doğru sonuç çıkmadı:
 
-      **Tepsi 2 (dikey) — TEHLİKELİ:** bezelyeye **%93,1 güvenle "Taze Fasulye
-      (Zeytinyağlı)"** dedi. τ1=0,60'ın çok üstünde olduğu için hiçbir
-      belirsizlik mekanizması devreye girmedi. Somut zarar:
+      **Tepsi 2 (dikey) — güvenli DEĞİL:** bezelyeye **%93,1 ile "Taze Fasulye
+      (Zeytinyağlı)"** dedi. τ1=0,60'ın çok üstünde olduğu için belirsizlik
+      mekanizmaları devreye girmedi. Somut zarar:
       | | Bezelye (Etli) | Taze Fasulye (Zeytinyağlı) |
       |---|---|---|
       | et | **dana eti var** | yok |
       | bilgi notu | Baklagil + **Sığır eti duyarlılığı** | Baklagil |
-      Yani **sığır eti uyarısı tamamen yutuldu.** Alfa-gal duyarlılığı olan
-      kullanıcı için gerçek kayıp — projenin önlemeye çalıştığı hatanın ta
-      kendisi. Ayrıca çorbayı `yan_urun` %59 sandı (kategori bile yanlış).
+      Yani **sığır eti uyarısı gösterilmedi.** Çorbayı da `yan_urun` %59 sandı.
 
-      **Tepsi 3 (yatay) — GÜVENLİ:** aynı yemek, `ana_yemek_bezelye` %26,6 →
-      τ2=0,30 altı → **"tanınamadı"**. Hiçbir şey uydurmadı. Çorbayı %97 buldu.
+      **Tepsi 3 (yatay) — güvenli:** `ana_yemek_bezelye` %26,6 → τ2=0,30 altı →
+      **"tanınamadı"**. Hiçbir şey uydurmadı. Çorbayı %97 buldu.
 
-      **DERS (rapor §6.2e'ye yazıldı):** eşik mekanizması sadece model DÜŞÜK
-      güven ürettiğinde koruyor. Model yanılıp YÜKSEK güven ürettiğinde
-      koruma yok. Eşik bir yedek, yeterli verinin yerine geçmiyor.
+      **Sebep araştırması:**
+      - conf=0,02'ye indirildi → tepsi 2'de bezelye hiçbir aday kutuda yok,
+        yani top-2 / `kararsiz` mantığı da kurtarmazdı.
+      - 90°/180°/270° döndürüldü → bezelye hiçbir yönelimde çıkmadı; fasulye
+        tahmini %93,1'den %48,9-%80,7'ye düştü. **Yön sorunu değil.**
+      - Kalan açıklama: bu servis görsel olarak fasulyeye çok yakın (ikisi de
+        kırmızı salçalı sosta patates+havuç küplü baklagil yemeği).
 
-      **Top-2 mantığı kurtarmaz:** conf=0,02'de bile tepsi 2'de bezelye hiçbir
-      aday kutuda yok. Model bezelyeyi öğrenmemiş. **Çözüm veri: bezelye
-      fotoğrafı topla, etiketle, yeniden eğit.**
+      **DERS (rapor §6.2e):** eşik mekanizması sadece model DÜŞÜK güven
+      ürettiğinde koruyor; model yanılıp YÜKSEK güven ürettiğinde koruma yok.
+      **Ama 2 fotoğraf genelleme için yetersiz** — daha fazla yeni fotoğrafla
+      denenmeli. Doğrulama metrikleri sağlam, bu bir dağılım-dışı gözlem.
 
       **Demo notu:** tepsi 3'te komşu tepsideki yemekleri de tespit etti.
       Sistem "hangi tepsi" ayrımı yapmıyor — demoda tepsiyi tek başına çek.
 
       Görseller: `rapor/gorseller/tepsi_02_bezelye_tespit.png`, `tepsi_03_*`.
-
-- 🔴 **KARIŞIKLIK MATRİSİ ÇÖZÜLDÜ — asıl sorun bezelye.**
-      Matristen sınıf bazlı Recall/Precision + örnek sayıları çıkarıldı
-      (toplam 3.203 etiketli nesne). Tablo rapor §6.2c'ye işlendi.
-
-      **İyi haber:** 50+ örneği olan 9 sınıfın hepsi Recall %94,3-100,
-      Precision %94,3-98,8. Korkulan pilav↔bulgur ve kadayıf↔baklava
-      karışması YOK; hataların çoğu sınıflar arası değil arka planla.
-
-      **Recall %0 olan üç sınıf:**
-      - `yardimci_yemek_diger` — 2 örnek. Büşra: "normal, 10 foto falan vardı".
-        Doğru, 2 örnekle metrik anlamsız. KAPANDI.
-      - `ana_yemek_diger` — 6 örnek. Aynı durum. (Not: gerçek tepsi testimizde
-        bu sınıf %88,4 ile ÇALIŞTI, yani model yapabiliyor.)
-      - 🔴 **`ana_yemek_bezelye` — 4 örnek, Recall %0. BU FARKLI.**
-        Bezelye tanımlı bir ana yemek: `yemekler.json`'da reçetesi var, alerjen
-        türetimi yazılmış. Yani sistem bezelyeyi tanımak ÜZERE tasarlanmış ama
-        modelde karşılığı yok. Sunumda tepside bezelye çıkarsa bulamayacak.
-        Güvenlik açısından tehlikeli değil (yanlış bilgi vermiyor,
-        `kategori_belirsiz`e düşüyor) ama İŞLEVSEL EKSİK.
-        Sebep: veri toplamada bezelye yetersiz temsil edilmiş.
-
-      **Çelişki notu:** çubuk grafik bu sınıfları %95-100 gösteriyor, matris
-      %0 diyor. Açıklama: AP@50 tüm güven eşiklerini tarar, matris sabit
-      eşikte (genelde 0,25) hesaplanır. Model bunları muhtemelen DÜŞÜK güvenle
-      buluyor. Bizim τ1=0,60 ile zaten `kategori_belirsiz`e düşerler.
-
-      **Sınıf dengesizliği:** `yan_urun_diger` tek başına etiketlerin %38'i
-      (1.220/3.203). Genel mAP %92,0'yi büyük ölçüde bu sınıf taşıyor —
-      raporda belirtildi.
 
 - ✅ **Eğitim parametreleri teyit edildi (EVREN Model Kartı):** yolov8m,
       4× H200, 100 epoch, batch -1 (otomatik), 640 px, **0,7 GPU-saat**.

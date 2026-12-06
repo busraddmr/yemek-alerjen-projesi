@@ -275,48 +275,34 @@ python -m pytest -q                          # 19/19 test
    bağımsızlığı da korumaktadır." Hocaya da bu cümleyle anlatılır — "biz bunu
    düşündük ve kontrol ettik" demek rapor için değerli.
 
-2a-0. 🔴🔴🔴 **ÖNCE BUNU ÇÖZ: 342 bezelye fotoğrafı var ama modele 4 ulaşmış.**
-   EVREN'de `ana_yemek_bezelye` sınıfında 342 foto var; karışıklık matrisinde
-   4 nesne. Beklenen ~68 (342'nin %20'si). **~17 kat fark.**
-   Yani sorun veri eksikliği DEĞİL, **etiketleme→eğitim boru hattı.**
-   Düzeltilirse yeni foto çekmeden bezelye çalışabilir.
-   **EVREN'de bak:** (1) 342 yüklenen foto mu, kutulanmış etiket mi?
-   (2) `yolo8_m_v2` hangi veri seti sürümüyle eğitildi, bezelyeler o sürümde
-   var mı? (3) Sınıf başına ETİKET sayısı + train/val/test kırılımı.
-   Şüpheli: `yan_urun_diger` 1.220 etiketle toplamın %38'i — bezelyeler oraya
-   düşmüş olabilir.
+2a. ⚠️ **BEZELYE: doğrulamada iyi, 2 yeni fotoğrafta başarısız.**
+   (Önceki "bezelye modelde yok / 342 foto ulaşmamış" notları KIRPILMIŞ bir
+   ekran görüntüsünden çıkarılmıştı, **yanlıştı, silindi.** Tam matriste
+   bezelye 199 örnek, Duyarlılık %94,5, Kesinlik %94,5 — sağlıklı.)
 
-2a. 🔴🔴 **Yukarıdaki çözülmezse: BEZELYE VERİSİ TOPLAYIP YENİDEN EĞİTMEK.**
-   Test edildi: bezelye tepsisine **%93 güvenle "Taze Fasulye (Zeytinyağlı)"**
-   dedi. Bezelye ETLİ, fasulye zeytinyağlı → **sığır eti uyarısı yutuldu.**
-   Güven yüksek olduğu için eşikler yakalayamıyor. İkinci fotoğrafta ise %27
-   ile "tanınamadı" dedi (güvenli ama işe yaramaz).
-   - conf=0,02'de bile bezelye aday değil → top-2 mantığı kurtarmaz
-   - **Tek çözüm veri.** EVREN'de `ana_yemek_bezelye` kaç etiketli görüntü var?
-     (tahmin: <20). Hedefli bezelye fotoğrafı toplanıp yeniden eğitilmeli.
-   - Yetişmezse: demoda bezelyeli tepsi KULLANMA, raporda sınırlılık yaz.
-   - Detay ve görseller: rapor §6.2e
+   Yine de eğitim/doğrulama dışı iki yeni fotoğrafta sonuç kötü:
+   - Tepsi 2: bezelyeye **%93 ile "Taze Fasulye (Zeytinyağlı)"** dedi.
+     Bezelye ETLİ, fasulye zeytinyağlı → **sığır eti uyarısı gösterilmedi.**
+     Güven yüksek olduğu için τ1/τ2 eşikleri yakalayamadı.
+   - Tepsi 3: %27 ile "tanınamadı" (güvenli davranış).
+   - conf=0,02 ve 4 farklı döndürme denendi, bezelye hiç çıkmadı → yön sorunu
+     değil, top-2 de kurtarmaz. Muhtemel sebep: bu servis görsel olarak
+     fasulyeye çok yakın (ikisi de kırmızı salçalı sosta patates+havuç küplü).
+   - **2 fotoğraf genelleme için yetersiz.** Daha fazla yeni tepsi fotoğrafıyla
+     denenmeli. Detay ve görseller: rapor §6.2e
+   - **Demo kararı:** bezelyeli tepsi riskli; kullanılacaksa önce test edilmeli.
 
-2b. 🔴 **BEZELYE MODELDE YOK (metrik tarafı).** Karışıklık matrisi çözüldü (tablo rapor §6.2c).
-   50+ örneği olan 9 sınıf mükemmel (Recall %94,3-100). Ama üç sınıfta
-   Recall %0: `yardimci_yemek_diger` (2 örnek), `ana_yemek_diger` (6 örnek) —
-   bunlar örnek yetersizliği, sorun değil. **`ana_yemek_bezelye` ise 4 örnek
-   ve bu farklı:** bezelye tanımlı bir ana yemek, `yemekler.json`'da reçetesi
-   ve alerjen türetimi var. Sistem onu tanımak üzere tasarlanmış ama modelde
-   karşılığı yok.
-   - Tehlikeli DEĞİL: yanlış bilgi vermiyor, `kategori_belirsiz`e düşüyor.
-   - Ama **sunumda tepside bezelye çıkarsa bulamaz.**
-   - **Demo kararı:** ya bezelyesiz tepsi seç, ya da "bu sınıfta verimiz
-     yetersizdi, sistem bunu bilerek sessiz kalıyor" diye anlat. İkincisi
-     aslında güçlü bir savunma — tasarımın doğru çalıştığını gösterir.
-   - Önce test et: bezelyeli bir tepsi fotoğrafı çekip sistemde dene.
+2b. ✅ **SINIF BAZLI METRİKLER SAĞLAM.** Tam matris (3.852 nesne, rapor §6.2c):
+   14 sınıfın 13'ü Duyarlılık %94,3-%99,1, Kesinlik %94,3-%98,8. Hedefler
+   (üst ≥%85, alt ≥%75) fazlasıyla aşıldı. Korkulan karışmalar (pilav↔bulgur,
+   kadayıf↔baklava, bezelye↔fasulye) YOK; hataların çoğu arka planla.
+   Tek eksik: `yardimci_yemek_diger` (2 örnek) — veri yetersizliği, kapandı.
 
-2c. **Sınıf dengesizliği raporda belirtilmeli.** `yan_urun_diger` tek başına
-   tüm etiketlerin %38'i (1.220/3.203). Genel mAP %92,0'yi büyük ölçüde bu
-   sınıf taşıyor; az örnekli sınıfların durumunu gizliyor.
-   Ayrıca: matriste 3.203 etiketli nesne var ama veri seti "4.804 görsel"
-   diyor — bu sayıların ilişkisi netleştirilmeli (görsel mi nesne mi, artırma
-   dahil mi?).
+2c. **Sınıf dengesizliği raporda belirtildi.** `yan_urun_diger` tek başına
+   etiketlerin ~%32'si (1.220/3.852). Ama az örnekli sınıflar da (ör. puding
+   96 örnek, %97,9) yüksek başarım gösterdiği için dengesizlik sonuçları
+   ciddi biçimde çarpıtmamış.
+
 3. gidav2/v2'deki 4.804 görsel: ham foto mu, artırma sonrası mı? (veri sayısı
    rapora buna göre yazılacak)
 4. Teslim 7 mi 8 Aralık mı?
