@@ -39,8 +39,13 @@ edilen sonuçlar [DOLDURULACAK: üst kat. doğruluğu %__, alt sınıf %__].
 
 ## 4. Veri Seti — kaynak, içerik, sayı, özellik, SINIRLILIKLAR
 - Kaynak: İSZÜ yemekhanesi, gerçek servis; 4 kişi, ~2 hafta, çoğu iPhone.
-- Sayı: [DOLDURULACAK: 1366 vs 1431 netleştir]; `manifest.csv`'den sınıf/kategori/
-  gün dağılım tabloları ve grafikleri (md.11).
+- Sayı: **iki sürüm ayrı ayrı yazılacak** — ham veri seti [DOLDURULACAK] ve
+  çevrimdışı arttırılmış veri seti [DOLDURULACAK] görüntü. (Eski "1366 vs 1431"
+  tartışması geçersiz: 6 Aralık'ta veri sayıları değişti.) `manifest.csv`'den
+  sınıf/kategori/gün dağılım tabloları ve grafikleri (md.11).
+- **Arttırma (augmentasyon):** çevrimdışı uygulanan dönüşümler
+  [DOLDURULACAK]; yalnızca eğitim kümesine mi uygulandı [DOLDURULACAK — test
+  kümesine de uygulandıysa sınırlılık olarak yazılmalı].
 - **Bağımsız örnek** tanımı (md.4): farklı kişi/tabak/servis. `servis_id` ile
   ölçülen bağımsız örnek sayısı: [DOLDURULACAK].
 - **Sınırlılıklar (dürüstçe yaz — puan getirir):**
@@ -53,10 +58,19 @@ edilen sonuçlar [DOLDURULACAK: üst kat. doğruluğu %__, alt sınıf %__].
 ## 5. Yöntem (her bileşen ayrı alt başlık)
 1. **Veri hazırlık** — `01_veri_hazirlik.py`: dhash ile `servis_id`, manifest,
    servis_id bazlı %70/%10/%20 ayrım (md.9 — aynı tepsi aynı kümede).
-2. **Model** — YOLO11s, Nesne Tespiti; 14 düz sınıf, hiyerarşi isim önekinde
-   (`ana_yemek_*`). Neden YOLO11s: olgun, iyi belgeli, ONNX/TFLite'a çıkıyor;
-   `n` zayıf, `m+` 1366 fotoğrafı ezberler. (Elenenler: iki aşamalı, RT-DETR,
-   YOLO26 — gerekçeleriyle.)
+2. **Model** — Nesne Tespiti; 14 düz sınıf, hiyerarşi isim önekinde
+   (`ana_yemek_*`). **Dört model eğitildi ve karşılaştırıldı:** YOLO11m ve
+   YOLOv8m × ham/arttırılmış veri seti. Neden YOLO: olgun, iyi belgeli,
+   ONNX/TFLite'a çıkıyor. Neden `m`: `n`/`s` bu veri için zayıf, `m`'nin
+   ezberleme riski veri çoğaltma + augmentasyonla dengelendi, `l`/`x` mobil
+   için gereksiz ağır. (Elenenler: iki aşamalı, RT-DETR, YOLO26 —
+   gerekçeleriyle.) Skorlar, eğitim ayarları ve seçim gerekçesi:
+   **`MODEL_SKORLARI.md`** (otomatik üretilir) + `RAPOR_SUNUM_HAZIRLIK.md`
+   §5.2 / §5.2b / §6.
+2b. **Model seçimi** — dört model (i) aynı test kümesinde ölçülerek,
+   (ii) mobil uygulamadan tek tek denenerek karşılaştırıldı; seçim ölçütünde
+   mAP50-95 ve **recall** öne alındı (kaçan yemek = verilmeyen alerjen
+   uyarısı). Seçilen model: [DOLDURULACAK].
 3. **Belirsizlik mantığı** — τ1 (alt sınıf), τ2 (kategori), δ (top1-top2).
    Davranış: tanındı / "kategori — tanınamadı" / iki yemek birlikte / tanınamadı
    (md.9, md.10). Eşikler doğrulama kümesinde tarandı (bkz. §6).

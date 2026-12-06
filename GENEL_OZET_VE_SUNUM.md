@@ -232,23 +232,30 @@ python -m pytest -q                          # 19/19 test
 - Veri hazırlık (servis_id, manifest, data.yaml export)
 - Eşik tarama scripti, Colab yedek eğitim
 - Tüm dokümanlar (etiketleme, rapor, sunum iskeleti)
-- 19/19 pytest geçiyor
+- 23/23 pytest geçiyor (6 Ara; çoklu model uç noktaları dahil)
 
 ### ⏳ DEVAM EDEN (kritik yol — ekip)
-- Etiketleme (EVREN'de, 1366+ fotoğraf) — Nazenin, Bilge, Büşra
+- Etiketleme (EVREN'de) — Nazenin, Bilge, Büşra
 
-### 🔴 BEKLEYEN
-1. Model eğitimi (YOLO11s) → **best.pt**
-2. best.pt'yi sunucuya koy (otomatik gerçek modele geçer)
-3. Eşik taraması + gerçek metrikler
-4. Flutter'ı cihazda çalıştır + hotspot demo provası
-5. Esma: raporu yaz (iskelet hazır)
+### 🔴 BEKLEYEN (6 Aralık güncellemesi)
+1. ✅ **Model eğitimi BİTTİ** — EVREN'de 4 model eğitildi ve indirildi:
+   `modeller/yolo11m_arttırılmıs.pt`, `yolo11m_ham.pt`,
+   `yolov8m_arttırılmıs.pt`, `yolov8m_ham.pt`. Skorlar: `MODEL_SKORLARI.md`.
+2. ⬜ Modelleri mobilden tek tek dene, **en iyisini seç**
+   (`python model_sec.py <model>` ile aktif modeli değiştir, mobil değişmez)
+3. ⬜ Dört modeli AYNI test kümesinde ölç
+   (`modelleri_karsilastir.py --veri <data.yaml> --kume test`)
+4. ⬜ Eşik taraması (`esik_tarama.py`) + sınıf bazlı metrikler
+5. ⬜ Flutter'ı cihazda çalıştır + hotspot demo provası
+6. ⬜ Esma: raporu yaz (iskelet + içerik hazır)
 
 ### ❓ AÇIK SORULAR (hocaya/ekibe)
-1. **EVREN best.pt indirtiyor mu?** (yoksa Colab) — EN KRİTİK
+1. ✅ **EVREN ağırlığı indirtiyor mu?** → EVET, 4 ağırlık indirildi ve
+   sunucuda çalıştığı doğrulandı (6 Ara).
 2. Teslim 7 mi 8 Aralık mı?
 3. Sunum 8-9 mu 15-16 mı?
-4. 1366 mı 1431 mi fotoğraf?
+4. **Ham ve arttırılmış veri setlerinin sayıları kaç?** (eski "1366 vs 1431"
+   geçersiz — veri değişti) — rapor §4 buna bağlı, ÖNCELİKLİ
 
 ---
 
@@ -274,9 +281,12 @@ sebebi tek örnekte."
 
 ### Slayt 4 — Veri Seti
 "Kendi verimiz: İSZÜ yemekhanesinden, gerçek servis koşullarında, 4 kişi ~2
-haftada ~1366 fotoğraf (çoğu iPhone). Hazır veri seti KULLANMADIK (hoca kuralı).
-Farklı tabak, açı, gün. *Neden kendi verimiz?* Gerçek servis koşulları + kural
-gereği." (Sınıf dağılım grafiği göster.)
+haftada [DOLDURULACAK: N] fotoğraf (çoğu iPhone). Hazır veri seti KULLANMADIK
+(hoca kuralı). Farklı tabak, açı, gün. Veriyi **iki sürümde** kullandık: ham
+([DOLDURULACAK]) ve **Roboflow**'da çevrimdışı arttırılmış ([DOLDURULACAK]).
+*Neden kendi verimiz?* Gerçek servis koşulları + kural gereği.
+*Neden iki sürüm?* Veri çoğaltmanın işe yarayıp yaramadığını ölçmek için —
+sonuç slayt 10'da." (Sınıf dağılım grafiği göster.)
 
 ### Slayt 5 — Sınıf yapısı
 "3 üst kategori × 3 alt sınıf + 5 'diğer' = 14 sınıf. *Neden diğer?* Model
@@ -288,10 +298,26 @@ davranışını ölçmek için."
 alerjen türetme → ekran. Her adımın nedeni: tespit (bul+sınıflandır), eşik
 (yanlış alerjen vermemek), türetme (görüntüden değil reçeteden — güvenli)."
 
-### Slayt 7 — Model: YOLO11s
-"*Neden tek aşamalı?* Hız+basitlik. *Neden `s`?* 1366 foto için `n` zayıf, `m+`
-ezberler. *Neden YOLO11?* Olgun, iyi belgeli, mobil export kolay. Eledik:
-iki-aşamalı (10 günde riskli), RT-DETR (veri-aç), YOLO26 (çok yeni)."
+### Slayt 7 — Model: 4 modeli karşılaştırdık
+"Tek mimariye baştan karar vermedik. **YOLO11m ve YOLOv8m × ham/arttırılmış
+veri = 4 model** eğittik.
+
+| Model | mAP50 | mAP50-95 | P | R |
+|---|---|---|---|---|
+| YOLO11m + arttırılmış | 0,9091 | **0,6559** | 0,9727 | 0,8956 |
+| YOLOv8m + arttırılmış | 0,9069 | 0,6537 | 0,9771 | 0,8989 |
+| YOLO11m + ham | 0,9083 | 0,6281 | 0,8926 | 0,8943 |
+| YOLOv8m + ham | 0,9082 | 0,6178 | 0,9736 | 0,8917 |
+
+*Neden tek aşamalı?* Hız + basitlik. *Neden `m`?* `n`/`s` bu veri için zayıf;
+`m`'nin ezberleme riskini veri çoğaltma + augmentasyonla dengeledik; `l`/`x`
+mobil demo için gereksiz ağır (40 MB yerine 100 MB+). *Neden 4 model?* Mimari
+etkisini ve veri çoğaltma etkisini AYRI AYRI ölçmek. *Sonuç?* İki mimari
+arasındaki fark 0,002 — **belirleyici olan veri oldu, mimari değil.**
+Eledik: iki-aşamalı (takvimde riskli), RT-DETR (veri-aç), YOLO26 (çok yeni).
+⚠️ Dürüst not: YOLO11m koşularında çevrimiçi augmentasyon açık + 300 epoch,
+YOLOv8m koşularında kapalı + 100 epoch → mimari kıyası saf değil; bunu biz
+söylüyoruz."
 
 ### Slayt 8 — Belirsizlik mantığı
 "τ1/τ2/δ eşikleri. Model emin değilse ZORLA sınıf atamıyoruz → 'tanınamadı,
@@ -331,7 +357,7 @@ TFLite, genişletilmiş bilgilendirme katmanı, daha çok sınıf. Ne öğrendik
 
 ### Demo kontrol listesi (önceden prova!)
 - [ ] Laptop+telefon hotspot bağlantısı · api.dart IP güncel (ipconfig)
-- [ ] Sunucu `--host 0.0.0.0` açık, best.pt yüklü
+- [ ] Sunucu `--host 0.0.0.0` açık, **seçilen model aktif** (`python model_sec.py`)
 - [ ] Yedek video + hazır fotoğraflar · Herkes slaytını biliyor
 
 ---
@@ -348,7 +374,10 @@ TFLite, genişletilmiş bilgilendirme katmanı, daha çok sınıf. Ne öğrendik
 ---
 
 ## 12. YENİ SOHBETE NOT
-Devam ederken: bu dosyayı + `ILERLEME.md`'yi oku. Kod `Desktop\yemek_proje\`'de,
-19/19 test geçiyor. Kalan kritik yol: etiketleme → eğitim → best.pt → sunucuya koy.
-EVREN best.pt indirtiyor mu sorusu hâlâ açık (yoksa egitim_colab.py yedek).
+Devam ederken: bu dosyayı + `ILERLEME.md` + `MODEL_SKORLARI.md`'yi oku.
+23/23 test geçiyor (6 Ara). Eğitim BİTTİ: `modeller/` klasöründe 4 ağırlık var,
+sunucu bunları tarıyor ve `python model_sec.py <ad>` ile aktif model
+değiştiriliyor (mobil uygulama değişmez). Kalan kritik yol: 4 modeli mobilden
+tek tek dene → birini seç → `model_sec.py <kazanan> --kalici` → rapora yaz.
+Eksik bilgi: ham ve arttırılmış veri setlerinin SAYILARI (rapor §4).
 ```

@@ -4,6 +4,111 @@ Her adım (olumlu ✅ / olumsuz ⚠️/❌) buraya kaydedilir. En yeni en üstte
 
 ---
 
+## 2026-12-06 (4 EĞİTİLMİŞ MODEL geldi — çoklu model altyapısı + rapor güncellemesi)
+
+- ✅ **EVREN'den 4 ağırlık indirildi** → `modeller/` klasörü:
+      `yolo11m_arttırılmıs.pt`, `yolo11m_ham.pt`, `yolov8m_arttırılmıs.pt`,
+      `yolov8m_ham.pt`. Açık soru #1 ("EVREN best.pt indirtiyor mu?") **CEVAPLANDI:
+      evet.** Dördü de sunucuda yüklendi ve tahmin üretti (CPU'da ~0,5 sn/model).
+- ✅ Yeni script `modelleri_karsilastir.py`: her `.pt`'nin İÇİNDEKİ eğitim
+      kaydını okuyor — epoch sayısı, tüm eğitim argümanları, eğitim sonu
+      metrikleri, parametre sayısı, sınıf sırası, epoch eğrisi. Ekstra dosya
+      (results.csv) gerekmiyor. `--veri data.yaml` ile kendi test kümemizde
+      `val()` de koşuyor. Çıktılar: `MODEL_SKORLARI.md`, `modeller/skorlar.json`,
+      `modeller/egriler/*.csv`.
+- ✅ Yeni dosya **`MODEL_SKORLARI.md`** — otomatik üretilen skor/karşılaştırma
+      raporu: otomatik bulgular, karşılaştırma tablosu, ayar diff tablosu, model
+      detayları, mobil saha testi şablonu, karar bölümü.
+- ✅ `sunucu/model.py` ÇOKLU MODEL'e çevrildi: `ModelDeposu` klasörü tarıyor,
+      modelleri tembel yüklüyor, önbellekte tutuyor. Aktif model seçimi:
+      `YEMEK_MODEL` env > `modeller/aktif.txt` > alfabetik ilk.
+- ✅ `sunucu/main.py` yeni uç noktalar: `GET /modeller`, `POST /model-sec`,
+      `POST /karsilastir`, `/analiz?model=...`. `/saglik` aktif modeli söylüyor.
+      **Mobil sözleşme korundu** (`basarili` + `tespitler` aynı yerde) — telefonda
+      hiçbir değişiklik gerekmiyor.
+- ✅ Yeni script `model_sec.py`: modelleri listeler, aktif modeli değiştirir
+      (sunucu açıkken anında, kapalıyken `aktif.txt`'ye yazar), `--kalici` ile
+      seçimi kalıcılaştırır. **Tek tek deneme akışı bu.**
+- ✅ `YoloModel.tahmin` artık top-2 türetiyor: aynı yerdeki (IoU ≥ 0,5) farklı
+      sınıf kutusu top-2 sayılıyor → "kararsız" durumu (md.10) gerçek modelde de
+      çalışıyor. Eskiden `guven_top2` sabit 0,0 olduğu için kararsız durumu
+      gerçek modelde HİÇ tetiklenmiyordu. `top2_esle` + `iou` test edilebilir
+      modül fonksiyonu olarak ayrıldı.
+- ⚠️→✅ BUG: gerçek ağırlıklar klasöre girince **6 test düştü** — testler sahte
+      görüntü baytı (`b"x"`) gönderiyor, gerçek model çözümleyemiyor.
+      `YEMEK_MODEL` env değişkeni eklendi, `conftest.py` testleri `sahte` modele
+      sabitledi. Boru hattı mantığı artık hangi ağırlığın klasörde durduğundan
+      bağımsız. **23/23 geçiyor** (4 yeni uç nokta testi eklendi).
+- 🔎 BULGU 1: `yolo11m_ham` COCO'dan değil **`finetune_base.pt`'den devam**
+      etmiş; ilk doğrulamada zirve yapıp 104/300 epoch'ta erken durmuş (patience
+      100). Yani eğitim boyunca iyileşme yok. Raporda "sıfırdan eğitildi"
+      denmemeli.
+- 🔎 BULGU 2: YOLO11m koşularında çevrimiçi augmentasyon AÇIK (mosaic 1,0 /
+      mixup 0,15 / döndürme 10° / 300 epoch), YOLOv8m koşularında KAPALI
+      (100 epoch). → Mimari karşılaştırması **saf değil**; rapora sınırlılık
+      olarak yazıldı.
+- 🔎 BULGU 3: Veri çoğaltma mAP50'yi değiştirmedi (0,907–0,909 bandı) ama
+      mAP50-95'i her iki mimaride de ~+0,03 artırdı (YOLO11m 0,6281→0,6559;
+      YOLOv8m 0,6178→0,6537). Yani *yemeği bulma* değil *kutuyu yerine oturtma*
+      iyileşti. Raporun en güçlü deneysel bulgusu bu.
+- 🔎 BULGU 4: `_ham` modelleri `siniflar.txt` sırasını, `_arttırılmıs` modelleri
+      ALFABETİK sırayı kullanıyor. Sunucu her modelin kendi `model.names`
+      sırasını okuduğu için sorun değil — bu tasarım kararı kendini kanıtladı.
+- 🔎 BULGU 5: Dört koşu dört ayrı `data.yaml` kullanmış → eğitim sonu skorları
+      birebir kıyaslanamaz. Nihai tablo için hepsi aynı test kümesinde
+      ölçülmeli.
+- ✅ Rapor/sunum dosyaları güncellendi: `RAPOR_SUNUM_HAZIRLIK.md` (§0 takvim,
+      §1 durum, §1 Özet, §4 ham/arttırılmış veri tablosu, §5.2 mimari + eğitim
+      ayarları tablosu, yeni §5.2b model seçimi, §6 tamamen yazıldı,
+      §3 metrik rehberi, Slayt 4/7/10, 6 yeni soru-cevap, kontrol listeleri,
+      açık sorular), `SUNUM_ISKELET.md`, `RAPOR_ISKELET.md`,
+      `GENEL_OZET_VE_SUNUM.md`. Tüm "YOLO11s" → gerçeğe (m boyutu) düzeltildi.
+- ❌ Mobil uygulamaya model seçici eklenmişti, **kullanıcı isteğiyle geri
+      alındı** — mobil dosyalara dokunulmuyor. Model değişimi sunucu tarafında
+      (`model_sec.py`) yapılıyor; telefon aktif modeli kullanıyor.
+- 📌 KULLANICI BİLGİSİ: arttırılmış veri seti **Roboflow**'da çoğaltılıp eğitime
+      yeniden girilmiş. Rapor §4 buna göre yazıldı (Roboflow adı geçiyor).
+- 🚨 YENİ RİSK (rapora uyarı olarak kondu): Veri seti Roboflow'da bölündüyse
+      küme ayrımı **rastgele**dir ve `servis_id`'yi bilmez → aynı tepsinin iki
+      fotoğrafı biri eğitimde biri testte kalabilir. Bu durumda raporlanan
+      doğruluk yapay şişer, hocanın md.9 kuralı ihlal edilir ve §4/§7'deki
+      "servis_id bazlı ayrım" iddiası YANLIŞ olur. §4'e kontrol listesi ve iki
+      çözüm yolu (test kümesini servis_id'ye göre yeniden ayır / iddiayı kaldırıp
+      sınırlılık yaz) eklendi; §4 ve §7'deki iddialar koşullu hâle getirildi.
+      Açık soru #5 "EN KRİTİK" olarak güncellendi.
+- ⬜ EKSİK: **ham ve arttırılmış veri setlerinin sayıları** (toplam görüntü,
+      servis, train/val/test, kutu sayısı). Rapor §4 tablosu ve §1 Özet bunu
+      bekliyor. Eski "1366 vs 1431" sorusu geçersiz.
+
+---
+
+## 2026-12-04 (rapor & sunum hazırlık dosyası)
+
+- ✅ Proje GitHub'dan yeni makineye klonlandı (`Desktop\Yeni klasör`). Bağımlılıklar
+      kuruldu, **19/19 test tekrar geçti**, `alerjen_hesapla.py` "eksik yok ✓" verdi.
+      Kod ile dokümanlardaki alerjen tablosu birebir uyuşuyor (teyit edildi).
+- ✅ Repo görünürlüğü doğrulandı: **PRIVATE** (kimliksiz GitHub API 404 veriyor)
+      → hocanın md.6 kuralı (sunum bitene kadar açık yayın yasak) ihlal edilmiyor.
+- ✅ Yeni dosya: `RAPOR_SUNUM_HAZIRLIK.md` — iskeletlerin üstüne **içerik** dosyası:
+      3 günlük takvim + görev dağılımı, 8 rapor bölümü için düzenlenebilir taslak
+      metin, metriklerin hangi komuttan çıktığı tablosu, 14 slayt için konuşma
+      notları + slayt dağılımı, hocanın soracağı **18 soru ve cevabı**, hazır
+      kaynakça (3 mevzuat + 6 akademik + 18 reçete), teslim/demo kontrol listesi,
+      6 açık soru takip tablosu.
+- ✅ Yeni script: `kaynakca_dok.py` — `yemekler.json`'daki 18 reçete kaynağını
+      rapor kaynakçası formatında (başlık + URL + erişim tarihi) döküyor.
+      Test edildi: 18 kaynak / 9 yemek. `--dosya` ile md olarak kaydediyor.
+- 📌 TESPİT: Raporun ~%80'i `best.pt` olmadan yazılabilir (§2, §3, §4, §5, §7, §8
+      ve slayt 1-9, 11, 13). Eğitimi beklemek gereksiz; metriğe bağlı olan sadece
+      §1 Özet'in rakamları, §6 ve slayt 10/12.
+- ⚠️ Teslim 7 Aralık ise **3 gün kaldı.** Kritik yol değişmedi: etiketleme →
+      eğitim → best.pt → sunucu → gerçek metrikler.
+- ⚠️ `mobil/README.md` ve `GENEL_OZET_VE_SUNUM.md` eski yolu (`C:\Users\demir\...`)
+      gösteriyor; demo öncesi güncellenmeli. README'nin durum listesi de eski
+      (Esma'nın kaynak görevi işaretsiz ama script bitmiş olduğunu söylüyor).
+
+---
+
 ## 2026-11-28 (döner ince ayar — süt yağdan, yoğurt sadece bilgi)
 
 - ✅ Döner: yoğurt kesin içerikten çıkarıldı (abartı). Süt KESİN kaldı ama artık
