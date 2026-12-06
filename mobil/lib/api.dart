@@ -1,6 +1,6 @@
 // Sunucu iletişimi + veri modelleri (API_SOZLESMESI.md ile birebir).
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -136,9 +136,13 @@ class Tespit {
 }
 
 /// Fotoğrafı sunucuya gönderir, tespit listesini döndürür.
-Future<List<Tespit>> analizEt(File foto) async {
+///
+/// Dosya YOLU yerine BAYT alır: `dart:io`/`File` yalnızca mobil ve masaüstünde
+/// vardır, web'de yoktur. Baytla çalışınca aynı kod Android'de de tarayıcıda da
+/// çalışır — arayüzü PC'de Chrome'da açıp geliştirebilmek için gerekli.
+Future<List<Tespit>> analizEt(Uint8List baytlar, {String dosyaAdi = 'tepsi.jpg'}) async {
   final istek = http.MultipartRequest('POST', Uri.parse('$sunucuUrl/analiz'));
-  istek.files.add(await http.MultipartFile.fromPath('dosya', foto.path));
+  istek.files.add(http.MultipartFile.fromBytes('dosya', baytlar, filename: dosyaAdi));
 
   final yanit = await istek.send().timeout(const Duration(seconds: 30));
   final govde = await yanit.stream.bytesToString();

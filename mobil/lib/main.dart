@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'api.dart';
@@ -29,7 +29,7 @@ class AnaEkran extends StatefulWidget {
 }
 
 class _AnaEkranState extends State<AnaEkran> {
-  File? _foto;
+  Uint8List? _foto;   // dosya yolu değil bayt: web'de de çalışsın
   List<Tespit>? _sonuclar;
   bool _yukleniyor = false;
   String? _hata;
@@ -37,14 +37,15 @@ class _AnaEkranState extends State<AnaEkran> {
   Future<void> _secVeAnaliz(ImageSource kaynak) async {
     final secilen = await ImagePicker().pickImage(source: kaynak, imageQuality: 90);
     if (secilen == null) return;
+    final baytlar = await secilen.readAsBytes();
     setState(() {
-      _foto = File(secilen.path);
+      _foto = baytlar;
       _sonuclar = null;
       _hata = null;
       _yukleniyor = true;
     });
     try {
-      final sonuc = await analizEt(_foto!);
+      final sonuc = await analizEt(baytlar, dosyaAdi: secilen.name);
       setState(() => _sonuclar = sonuc);
     } catch (e) {
       setState(() => _hata = 'Sunucuya ulaşılamadı: $e');
@@ -137,7 +138,7 @@ class _AnaEkranState extends State<AnaEkran> {
             if (_foto != null)
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.file(_foto!, height: 220, fit: BoxFit.cover),
+                child: Image.memory(_foto!, height: 220, fit: BoxFit.cover),
               ),
             if (_yukleniyor)
               const Padding(
