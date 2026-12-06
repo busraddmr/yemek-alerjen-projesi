@@ -46,13 +46,29 @@ def test_tetikleyen_malzeme():
 
 def test_bilgi_notlari_baklagil_sigir():
     # Etli bezelye: TGK alerjeni yok ama BİLGİ: baklagil (bezelye) + sığır eti (dana)
+    # + patates + havuç + domates + biber (sebze/malzeme bazlı TGK-dışı duyarlılıklar)
     sonuc = turet("ana_yemek_bezelye")
     assert kodlar(sonuc) == set()  # TGK alerjeni yok
     gruplar = {b["grup"] for b in sonuc["bilgi_notlari"]}
-    assert "baklagil" in gruplar and "sigir_eti" in gruplar
-    # Taze fasulyede sığır eti yok (etsiz), sadece baklagil
+    assert {"baklagil", "sigir_eti", "patates", "havuc", "domates", "biber"} <= gruplar
+    # Taze fasulyede sığır eti ve havuç yok (etsiz, havuçsuz); baklagil+patates+domates var
     ff = {b["grup"] for b in turet("ana_yemek_fasulye")["bilgi_notlari"]}
-    assert ff == {"baklagil"}
+    assert ff == {"baklagil", "patates", "domates"}
+
+
+def test_bilgi_notu_ingredient_duzeyinde():
+    # Malzeme bazlı TGK-dışı bilgi notları (WHO/IUIS: Sola l, Sola t, Dau c,
+    # Cap a, Cit l) çıkar ama HİÇBİRİ 'alerjen' (TGK14) olarak sayılmaz.
+    for isim, beklenen_grup in [
+        ("yardimci_yemek_makarna", "domates"),
+        ("yardimci_yemek_bulgur", "biber"),
+        ("ana_yemek_et_doner", "patates"),
+        ("tatli_kadayif", "limon"),
+    ]:
+        sonuc = turet(isim)
+        gruplar = {b["grup"] for b in sonuc["bilgi_notlari"]}
+        assert beklenen_grup in gruplar
+        assert beklenen_grup not in kodlar(sonuc)
 
 
 def test_doner_alerjenleri():

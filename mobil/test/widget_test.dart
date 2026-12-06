@@ -57,7 +57,7 @@ void main() {
   test('Başlıklar duruma göre doğru', () {
     final belirsiz =
         _tespit({'durum': 'kategori_belirsiz', 'kategori': 'ana_yemek'});
-    expect(kartBasligi(belirsiz), 'Ana yemek');
+    expect(kartBasligi(belirsiz), 'Diğer Ana Yemek');
     expect(alerjenBilinir(belirsiz), isFalse);
     expect(etiketAdi(_tespit({'durum': 'tanindi', 'yemek': 'Pilav'})), 'Pilav');
   });

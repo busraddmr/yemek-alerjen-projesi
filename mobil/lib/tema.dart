@@ -1,57 +1,75 @@
 // Renk paleti, tema ve görünüm yardımcıları — tasarım tek yerden değişir.
+//
+// Tasarım dili: kırık beyaz zemin + adaçayı/koyu orman yeşili marka rengi,
+// Plus Jakarta Sans tipografi, ferah boşluklu yuvarlatılmış kartlar.
 import 'package:flutter/material.dart';
 import 'api.dart';
 
-class Renk {
-  static const marka = Color(0xFF0F766E);
-  static const markaKoyu = Color(0xFF134E4A);
-  static const zemin = Color(0xFFF6F4EF); // sıcak kırık beyaz
-  static const yuzey = Colors.white;
-  static const murekkep = Color(0xFF1F2933);
-  static const soluk = Color(0xFF6B7280);
-  static const cizgi = Color(0xFFE7E3DA);
+/// Tipografi ailesi — assets/fonts altında GÖMÜLÜ (pubspec.yaml), internet
+/// gerektirmez. google_fonts paketi bunun yerine çalışma anında CDN'den
+/// indirirdi; offline demo/APK için uygun değildi, bu yüzden tercih edilmedi.
+const String yaziAilesi = 'Plus Jakarta Sans';
 
-  static const tehlike = Color(0xFFC62828);
-  static const tehlikeKoyu = Color(0xFF8E1B1B);
-  static const tehlikeZemin = Color(0xFFFDECEC);
-  static const dikkat = Color(0xFFB45309);
-  static const dikkatZemin = Color(0xFFFFF4E5);
-  static const bilgi = Color(0xFF1D4ED8);
-  static const bilgiZemin = Color(0xFFEFF4FF);
-  static const notrZemin = Color(0xFFF1F5F9);
+class Renk {
+  // Marka — koyu orman yeşili (birincil) + adaçayı yeşili (ikincil/vurgu)
+  static const marka = Color(0xFF1F3D2E);
+  static const markaKoyu = Color(0xFF13261C);
+  static const adacayi = Color(0xFF8FA98D);
+  static const adacayiZemin = Color(0xFFE9EFE5);
+
+  static const zemin = Color(0xFFF8F6F0); // sıcak kırık beyaz
+  static const yuzey = Colors.white;
+  static const murekkep = Color(0xFF1C241D);
+  static const soluk = Color(0xFF727C6E);
+  static const cizgi = Color(0xFFE7E3D6);
+
+  static const tehlike = Color(0xFFC96B61); // yumuşak kırmızı
+  static const tehlikeKoyu = Color(0xFF8A3B33);
+  static const tehlikeZemin = Color(0xFFFBEAE7);
+  static const dikkat = Color(0xFFBD7E35); // pastel turuncu (metin tonu)
+  static const dikkatZemin = Color(0xFFFBEEDA); // pastel turuncu zemin
+  static const bilgi = Color(0xFF3E6B87);
+  static const bilgiZemin = Color(0xFFEAF1F5);
+  static const notrZemin = Color(0xFFF1EFE7);
 
   // Tespit durumları
-  static const tanindi = Color(0xFF15803D);
-  static const kararsiz = Color(0xFFD97706);
-  static const belirsiz = Color(0xFF64748B);
-  static const taninamadi = Color(0xFF9CA3AF);
+  static const tanindi = Color(0xFF2F6B4F);
+  static const kararsiz = Color(0xFFBD7E35);
+  static const belirsiz = Color(0xFF7D877A);
+  static const taninamadi = Color(0xFFA7AC9F);
 }
 
 ThemeData uygulamaTemasi() {
   final sema = ColorScheme.fromSeed(
-      seedColor: Renk.marka, primary: Renk.marka, surface: Renk.yuzey);
-  final yuvarlak = RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
-  const yazi = TextStyle(fontSize: 15, fontWeight: FontWeight.w600);
+      seedColor: Renk.marka,
+      primary: Renk.marka,
+      secondary: Renk.adacayi,
+      surface: Renk.yuzey);
+  final yuvarlak = RoundedRectangleBorder(borderRadius: BorderRadius.circular(18));
+  const yazi = TextStyle(
+      fontFamily: yaziAilesi, fontSize: 15, fontWeight: FontWeight.w600);
   return ThemeData(
     useMaterial3: true,
     colorScheme: sema,
     scaffoldBackgroundColor: Renk.zemin,
+    fontFamily: yaziAilesi,
     cardTheme: CardThemeData(
       color: Renk.yuzey,
-      elevation: 0,
+      elevation: 3,
+      shadowColor: Renk.markaKoyu.withValues(alpha: 0.10),
+      surfaceTintColor: Colors.transparent,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: Renk.cizgi),
+        borderRadius: BorderRadius.circular(24),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(54), shape: yuvarlak, textStyle: yazi),
+          minimumSize: const Size.fromHeight(56), shape: yuvarlak, textStyle: yazi),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(54),
+        minimumSize: const Size.fromHeight(56),
         shape: yuvarlak,
         textStyle: yazi,
         side: const BorderSide(color: Renk.marka, width: 1.4),
@@ -72,6 +90,18 @@ const _kategoriAdi = {
 };
 
 String kategoriAdi(String? kod) => _kategoriAdi[kod] ?? 'Yemek';
+
+/// Model "_diğer" alt sınıfını (ör. corba_diger) bulduğunda -> "Diğer Çorba".
+/// Yemek adı UYDURULMAZ (md.9); yalnızca kategori + "diğer" söylenir.
+const _digerAdi = {
+  'ana_yemek': 'Diğer Ana Yemek',
+  'yardimci_yemek': 'Diğer Yardımcı Yemek',
+  'tatli': 'Diğer Tatlı',
+  'corba': 'Diğer Çorba',
+  'yan_urun': 'Diğer Yan Ürün',
+};
+
+String digerAdi(String? kod) => _digerAdi[kod] ?? 'Diğer Yemek';
 
 /// Alerjen bilgisi yalnızca yemek tanındıysa verilebilir (md.8 / md.9).
 bool alerjenBilinir(Tespit t) => t.durum == 'tanindi' || t.durum == 'kararsiz';
@@ -97,7 +127,7 @@ String _kisa(String? ad) {
 String etiketAdi(Tespit t) => switch (t.durum) {
       'tanindi' => _kisa(t.yemek),
       'kararsiz' => '${_kisa(t.yemek)} / ${_kisa(_alternatif(t))}',
-      'kategori_belirsiz' => '${kategoriAdi(t.kategori)} ?',
+      'kategori_belirsiz' => digerAdi(t.kategori),
       _ => '?',
     };
 
@@ -105,7 +135,7 @@ String etiketAdi(Tespit t) => switch (t.durum) {
 String kartBasligi(Tespit t) => switch (t.durum) {
       'tanindi' => t.yemek ?? '—',
       'kararsiz' => '${t.yemek ?? "?"} ya da ${_alternatif(t)}',
-      'kategori_belirsiz' => kategoriAdi(t.kategori),
+      'kategori_belirsiz' => digerAdi(t.kategori),
       _ => 'Tanınamayan yemek',
     };
 

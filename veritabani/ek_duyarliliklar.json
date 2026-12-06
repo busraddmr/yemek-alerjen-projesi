@@ -11,6 +11,31 @@
       "ad": "Sığır eti (kırmızı et) duyarlılığı",
       "aciklama": "Sığır (dana) eti bazı kişilerde duyarlılık/alerji yapabilir (ör. alfa-gal sendromu / memeli eti alerjisi). TGK Ek-1'in 14 zorunlu grubunda DEĞİLDİR; ancak Japonya'nın genişletilmiş alerjen listesinde 'önerilen' kalemler arasında sığır eti yer alır.",
       "kaynak": "Japonya Tüketici İşleri Ajansı genişletilmiş alerjen listesi (önerilen kalemler, sığır eti dahil); alfa-gal/memeli eti alerjisi literatürü"
+    },
+    "domates": {
+      "ad": "Domates duyarlılığı",
+      "aciklama": "Domates (Solanum lycopersicum) WHO/IUIS veritabanında güncel adıyla Sola l 1 (profilin, polen çapraz reaksiyonu) ve Sola l 3 (nsLTP — Akdeniz bölgesinde LTP sendromunun başlıca tetikleyicilerinden) alerjenlerini taşır. (Eski literatürde bitki Lycopersicon esculentum adıyla geçtiği için 'Lyc e' kodları da görülür; güncel IUIS adı Sola l'dir.) TGK Ek-1'in 14 zorunlu grubunda DEĞİLDİR.",
+      "kaynak": "WHO/IUIS Allergen Nomenclature (allergen.org), Sola l 1 / Sola l 3 girişleri; LTP sendromu literatürü (Akdeniz bölgesi gıda alerjisi)"
+    },
+    "patates": {
+      "ad": "Patates duyarlılığı",
+      "aciklama": "Patates (Solanum tuberosum) WHO/IUIS veritabanında Sola t 1 (patatin) alerjenini taşır; patates prick testi pozitif çocukların büyük kısmında patatine IgE bağlanması gösterilmiştir. Patates, domates ve huş poleniyle çapraz reaksiyon bildirilmiştir. TGK Ek-1'in 14 zorunlu grubunda DEĞİLDİR.",
+      "kaynak": "WHO/IUIS Allergen Nomenclature (allergen.org), Sola t 1 (patatin) girişi"
+    },
+    "havuc": {
+      "ad": "Havuç duyarlılığı",
+      "aciklama": "Havuç (Daucus carota) WHO/IUIS veritabanında Dau c 1 (PR-10, huş poleni ailesi Bet v 1 homologu) ve Dau c 4 (profilin) alerjenlerini taşır; özellikle huş poleni alerjisi olanlarda oral alerji sendromuna yol açabilir. TGK Ek-1'in 14 zorunlu grubunda DEĞİLDİR.",
+      "kaynak": "WHO/IUIS Allergen Nomenclature (allergen.org), Dau c 1 / Dau c 4 girişleri"
+    },
+    "biber": {
+      "ad": "Biber (Capsicum) duyarlılığı",
+      "aciklama": "Biber/dolmalık-sivri biber ve pul biber (Capsicum annuum) WHO/IUIS veritabanında Cap a 2 (profilin) alerjenini taşır; domates profiliniyle (Sola l 1) %91 sekans benzerliği nedeniyle çapraz reaksiyon görülebilir. TGK Ek-1'in 14 zorunlu grubunda DEĞİLDİR. (Karabiber farklı bir bitki türüdür — Piper nigrum — ve bu kayıt onu kapsamaz.)",
+      "kaynak": "WHO/IUIS Allergen Nomenclature (allergen.org), Cap a 2 girişi"
+    },
+    "limon": {
+      "ad": "Turunçgil (limon) duyarlılığı",
+      "aciklama": "Limon (Citrus limon) WHO/IUIS veritabanında Cit l 3 (nsLTP) alerjenini taşır; turunçgil LTP alerjileri Akdeniz bölgesinde bilinen bir gıda alerjisi grubudur. TGK Ek-1'in 14 zorunlu grubunda DEĞİLDİR.",
+      "kaynak": "WHO/IUIS Allergen Nomenclature (allergen.org), Cit l 3 girişi"
     }
   },
   "eslestirme": {
@@ -21,6 +46,14 @@
     "mercimek": ["baklagil"],
     "barbunya": ["baklagil"],
     "dana eti": ["sigir_eti"],
-    "kıyma": ["sigir_eti"]
+    "kıyma": ["sigir_eti"],
+    "domates": ["domates"],
+    "domates salçası": ["domates"],
+    "patates": ["patates"],
+    "havuç": ["havuc"],
+    "biber": ["biber"],
+    "biber salçası": ["biber"],
+    "pul biber": ["biber"],
+    "limon": ["limon"]
   }
 }

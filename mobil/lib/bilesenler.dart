@@ -168,8 +168,8 @@ class _Daire extends StatelessWidget {
     return Container(
       width: 84,
       height: 84,
-      decoration:
-          const BoxDecoration(color: Color(0xFFE6F2F0), shape: BoxShape.circle),
+      decoration: const BoxDecoration(
+          color: Renk.adacayiZemin, shape: BoxShape.circle),
       child: const Icon(Icons.ramen_dining, size: 42, color: Renk.marka),
     );
   }
@@ -299,9 +299,9 @@ class FotoKutulari extends StatelessWidget {
       child: IgnorePointer(
         child: Container(
           decoration: BoxDecoration(
-            color: renk.withValues(alpha: 0.08),
-            border: Border.all(color: renk, width: 2.5),
-            borderRadius: BorderRadius.circular(12),
+            color: renk.withValues(alpha: 0.05),
+            border: Border.all(color: renk.withValues(alpha: 0.85), width: 1.8),
+            borderRadius: BorderRadius.circular(16),
           ),
         ),
       ),
@@ -600,8 +600,8 @@ class TespitKarti extends StatelessWidget {
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
                           color: renk)),
-                  const Text('güven',
-                      style: TextStyle(fontSize: 11, color: Renk.soluk)),
+                  const Text('tanıma güveni',
+                      style: TextStyle(fontSize: 10.5, color: Renk.soluk)),
                 ]),
             ]),
             if (bilinir) ...[
@@ -629,6 +629,10 @@ class TespitKarti extends StatelessWidget {
               const SizedBox(height: 14),
               const _AltBaslik(
                   Icons.warning_amber_rounded, 'Alerjenler', Renk.tehlike),
+              const SizedBox(height: 4),
+              const Text(
+                  'Yemek adının doğruluğundan bağımsız: reçeteden türetilir.',
+                  style: TextStyle(fontSize: 11, color: Renk.soluk)),
               const SizedBox(height: 8),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final a in t.alerjenler) AlerjenCipi(a),
