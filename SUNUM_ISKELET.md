@@ -55,8 +55,16 @@
 14. **Teşekkür / Sorular** — herkes en az bir bölümü anlatmış olsun.
 
 ## Demo kontrol listesi (önceden prova!)
+
+> **Ayrıntılı adım adım rehber: `MOBIL_DEMO.md`** — kurulum, IP tablosu,
+> sorun giderme ve kontrol listesi orada.
+
 - [ ] Laptop + telefon hotspot bağlantısı çalışıyor
-- [ ] `api.dart`'taki IP güncel (ipconfig)
-- [ ] Sunucu `--host 0.0.0.0` ile açık, `best.pt` yüklü
-- [ ] Yedek video + 2-3 hazır fotoğraf hazır
+- [ ] Uygulamadaki ⚙ ayarlardan IP girildi, "Kaydet ve dene" başarılı
+      (IP için `ipconfig`; APK'yı yeniden derlemeye gerek YOK)
+- [ ] Sunucu `--host 0.0.0.0` ile açık, `/saglik` → `gercek_model: true`
+- [ ] Model ısıtıldı (ilk istek yavaş, sonrası ~1,6 sn)
+- [ ] Yedek video + 2-3 hazır fotoğraf galeride hazır
+- [ ] Tepsi tek başına çerçeveleniyor (komşu tepsiyi de tespit ediyor)
+- [ ] Bezelyeli tepsi riskli — kullanılacaksa önce test edildi (§6.2e)
 - [ ] Her üye hangi slaytı anlatacağını biliyor

@@ -7,10 +7,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 // ---------------------------------------------------------------------------
 // SUNUCU ADRESİ — laptopun yerel IP'si. Uygulamadaki ⚙ (ayarlar) butonundan
 // değiştirilir ve telefonda kalıcı saklanır; yeniden derlemek gerekmez.
-// Varsayılan: Android emülatöründe laptop = 10.0.2.2
-// Demo günü (hotspot): örn. http://192.168.43.10:8000 (ipconfig ile bak)
+// IP seçenekleri (ipconfig ile teyit et, değişebilir):
+//   Aynı Wi-Fi ağındayken      -> laptop = 192.168.1.110   (şu anki varsayılan)
+//   LAPTOP hotspot açarsa      -> laptop = 192.168.137.1
+//   TELEFON hotspot açarsa     -> laptop = 192.168.43.x    (ipconfig'e bak)
+//   Android emülatörü          -> laptop = 10.0.2.2
+// Yanlışsa uygulamayı silme: ⚙ ayarlar ekranından değiştir, telefonda saklanır.
 // ---------------------------------------------------------------------------
-const String varsayilanSunucuUrl = 'http://10.0.2.2:8000';
+const String varsayilanSunucuUrl = 'http://192.168.1.110:8000';
 String sunucuUrl = varsayilanSunucuUrl;
 const String _anahtar = 'sunucu_url';
 
