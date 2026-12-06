@@ -1,0 +1,150 @@
+# Devir Notu — Projeyi Devralan İçin
+
+> Son güncelleme: **6 Aralık 2026 sabahı.** Bu dosyayı oku, sonra işe başla.
+> Ayrıntılı geçmiş: `ILERLEME.md`. Proje özeti ve sunum içeriği:
+> `GENEL_OZET_VE_SUNUM.md`.
+
+---
+
+## 🚨 İlk iş: teslim tarihi
+
+PDF'te **rapor teslimi için 7 Aralık ve 8 Aralık ikisi de geçiyor.** Bugün 6
+Aralık, yani teslim **yarın** olabilir. **Hocaya hemen sor.** Aşağıdaki
+listede rapor bu yüzden en üstte.
+
+---
+
+## Şu an ne çalışıyor
+
+| Parça | Durum |
+|---|---|
+| Model (`best.pt`) | ✅ YOLOv8m, mAP@50 **%92,0**, F1 **%90,5**, 14 sınıfın 13'ü %94–99 |
+| Alerjen veritabanı | ✅ 9 yemek, hepsi doğrulanmış, ikişer kaynaklı |
+| Sunucu (FastAPI) | ✅ Gerçek modelle çalışıyor, analiz ≈ 1,6 sn |
+| Mobil uygulama | ✅ Yeni tasarım: fotoğrafta numaralı yemek adları, alerjen özeti, kartlar |
+| APK | ✅ `C:\Users\demir\Desktop\YemekAlerjen.apk` (49 MB) — **telefonda henüz denenmedi** |
+| Testler | ✅ 24/24 Python + 8/8 Flutter |
+| Gerçek fotoğraf testi | ✅ 3 tepsi denendi (sonuçlar rapor §6.2b ve §6.2e'de) |
+
+---
+
+## 3 komutla çalıştır
+
+```powershell
+# 1) Sunucu — proje kökünde. Açılışta "Gerçek model yükleniyor: best.pt" görmelisin
+cd C:\Users\demir\Desktop\yemek_proje
+python -m uvicorn sunucu.main:app --host 0.0.0.0 --port 8000
+
+# 2) Uygulamayı PC'de tarayıcıda aç (telefon gerekmez)
+cd mobil
+C:\flutter\flutter\bin\flutter run -d chrome --web-port 5173
+#    -> uygulamada "Örnek tepsiyle dene" butonuna bas
+
+# 3) Testler
+cd ..
+python -m pytest -q                              # 24 test
+cd mobil; C:\flutter\flutter\bin\flutter test    # 8 test
+```
+
+`flutter` PATH'te **değil**, yukarıdaki gibi tam yolla çağır.
+
+---
+
+## Yapılacaklar (öncelik sırasıyla)
+
+### P0 — Teslim için şart
+
+1. **Teslim tarihini hocadan teyit et** (7 mi 8 mi). Sunum tarihi de belirsiz
+   (8-9 mu 15-16 mı).
+
+2. **Raporu PDF'e çevir** — `RAPOR_ISKELET.md` büyük ölçüde dolu, şunlar eksik:
+   - **§3 Literatür:** 6 çalışma listelendi ama her biri için 2-3 cümlelik
+     özet ve tam künye yazılmadı. En az 5 gerekli. Okumadan özet uydurma.
+   - **§4 Veri seti sayıları:** `[DOLDURULACAK]` yazan üç yer var.
+     Ham fotoğraf sayısı 1366 mı 1431 mi? Puding dengesizliği nasıl giderildi?
+   - **§6.2 notu:** EVREN'deki 4.804 görsel ham fotoğraf mı, artırma sonrası mı?
+     EVREN veri seti sayfasından bak. Rapordaki veri sayısı buna bağlı.
+   - **§8 Kaynakça:** reçete kaynakları (18 adet) otomatik eklendi. TGK resmî
+     URL'si ve akademik künyeler eksik.
+   - Görseller hazır: `rapor/gorseller/` (tespit görselleri + uygulama ekranları).
+
+3. **Eşik taraması — karar ver:**
+   - **(a) Yap:** EVREN'den doğrulama kümesini (görüntü + etiket) indir, sonra:
+     ```
+     python 03_dogrulama_tahmin.py <indirilen_klasor> --kume val
+     python esik_tarama.py --girdi dogrulama_tahmin.csv
+     ```
+     Çıkan eğriyi ve önerilen τ1'i rapor §6.3'e koy.
+   - **(b) Yapma:** raporda sınırlılık olarak zaten yazılı (§5.3). Ama o zaman
+     raporda **"eşikler tarandı" yazmasın** — taranmadı.
+
+### P1 — Demo için
+
+4. **APK'yı gerçek telefona kur ve prova et.** `MOBIL_DEMO.md` adım adım
+   anlatıyor. Kontrol et:
+   - Kamera izni çıkıyor mu, fotoğraf çekiliyor mu?
+   - Başlıktaki nokta yeşil mi (sunucuya bağlı mı)?
+   - **Hotspot provası:** telefon hotspot açsın, laptop ona bağlansın,
+     `ipconfig` ile yeni IP'yi bul, uygulamada ayar ikonundan gir.
+5. **Bezelye riski:** iki gerçek bezelye fotoğrafından birinde model %93
+   güvenle "Taze Fasulye" dedi (ayrıntı: rapor §6.2e). Demoda bezelyeli tepsi
+   kullanacaksanız **önce dene.** Güvenli seçim: puding/makarna/pilav içeren
+   tepsi.
+6. **Tepsiyi tek başına çerçevele** — model yan tepsideki yemekleri de buluyor.
+7. **Yedek plan:** internet/kamera sorun çıkarırsa uygulamadaki
+   **"Örnek tepsiyle dene"** butonu gerçek sunucuya örnek fotoğraf gönderir.
+8. **Sunum slaytları:** akış `SUNUM_ISKELET.md`'de, metin
+   `GENEL_OZET_VE_SUNUM.md` §10'da. Herkes en az bir bölüm anlatmalı.
+
+### P2 — Zaman kalırsa
+
+9. **"İki yemek birlikte" (`kararsiz`) durumu gerçek modelde oluşmuyor.**
+   `sunucu/model.py` → `YoloModel.tahmin` ikinci en olası sınıfı doldurmuyor
+   (`guven_top2=0.0`). Arayüz bu durumu destekliyor (turuncu "X ya da Y"
+   kartı). Doldurmak için YOLO'nun ham sınıf olasılıklarına erişmek gerekir.
+10. `yardimci_yemek_diger` sınıfı: doğrulamada yalnızca 2 örnek var, model
+    öğrenmemiş. Veri toplanırsa yeniden eğitim.
+11. Daha fazla yeni (eğitimde olmayan) tepsi fotoğrafıyla deneme. Şu ana kadar
+    3 tepsi denendi, genelleme için az.
+
+---
+
+## ⚠️ Dikkat — bunlara dokunurken bil
+
+- **Sınıf sırası tuzağı.** EVREN sınıfları alfabetik sıralıyor,
+  `siniflar.txt` farklı sırada. `YoloModel` sınıf adlarını **`best.pt`'den**
+  okur. Bunu `siniflar.txt`'ye çevirirsen model "puding" derken sistem
+  "bezelye" anlar ve **yanlış alerjen uyarısı** verir. `tests/test_model_siniflar.py`
+  bu hatayı yakalar — testler kırılırsa ciddiye al.
+- **"Alerjen içermez" asla yazılmaz.** Yalnızca "kesin eşleşme yok, bu
+  alerjen içermediği anlamına gelmez". Flutter testiyle kilitli.
+- **Tanınmayan yemek için alerjen gösterilmez**, personele yönlendirilir.
+  Bu da testle kilitli.
+- **Mobilde `dart:io` kullanma** — web derlemesi kırılır. Fotoğraf bayt
+  (`Uint8List`) olarak taşınıyor.
+- **Ekran görüntüsünden metrik okurken tam görüntü iste.** Bir kez kırpık
+  karışıklık matrisinden "bezelye %0" diye yanlış teşhis kuruldu; tam matriste
+  bezelye %94,5 çıktı.
+- **GitHub reposu public.** Hocanın kuralı (md.6) private diyor ama ekip
+  bilerek public bıraktı. Tekrar tartışmaya gerek yok.
+
+---
+
+## Sayılar (rapora/sunuma lazım olur)
+
+| Ne | Değer | Kaynak |
+|---|---|---|
+| mAP@50 / mAP@50-95 | %92,0 / %68,6 | EVREN Metrikler |
+| Precision / Recall / F1 | %97,3 / %90,7 / **%90,5** | EVREN (rozetteki %93,9 türetilmiş, kullanma) |
+| Eğitim | YOLOv8m, 100 epoch, 640 px, 4× H200, 0,7 GPU-saat | EVREN Model Kartı |
+| Doğrulama nesne sayısı | 3.852 | karışıklık matrisi |
+| Sınıf bazında | 13/14 sınıf %94,3–%99,1 duyarlılık | rapor §6.2c |
+| Ablasyon | v8m-100ep %92,0 · v8m-300ep %88,8 · 11m-300ep %87,9 | rapor §6.1 |
+| Sızıntı | tepsi başına 1 foto → %0 | rapor §6.2 |
+| Analiz süresi | ≈ 1,6 sn / fotoğraf | LAN üzerinden ölçüldü |
+
+---
+
+## Ekip
+
+Büşra (model + mobil) · Nazenin, Bilge (etiketleme) · Esma (rapor + reçete DB)

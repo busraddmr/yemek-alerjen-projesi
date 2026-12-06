@@ -42,13 +42,13 @@ ipconfig
 
 ## 3. Uygulamayı kur
 
-**APK hazır ve masaüstünde: `C:\Users\demir\Desktop\YemekAlerjen.apk`** (46 MB)
+**APK hazır ve masaüstünde: `C:\Users\demir\Desktop\YemekAlerjen.apk`** (49 MB, yeni tasarım)
 (Orijinali: `mobil/build/app/outputs/flutter-apk/app-release.apk`)
 
 Telefona kopyala (USB / WhatsApp / Drive), dosyaya dokun, kur.
 "Bilinmeyen kaynak" uyarısı çıkarsa izin ver.
 
-> APK repoya konmadı (46 MB). Yeniden derlemek gerekirse:
+> APK repoya konmadı (49 MB). Yeniden derlemek gerekirse:
 > ```
 > cd C:\Users\demir\Desktop\yemek_proje\mobil
 > C:\flutter\flutter\bin\flutter build apk --release
@@ -57,7 +57,8 @@ Telefona kopyala (USB / WhatsApp / Drive), dosyaya dokun, kur.
 
 ## 4. Uygulamada IP'yi ayarla
 
-Uygulama açılınca sağ üstteki **⚙ (dişli)** ikonuna bas →
+Uygulama açılınca başlıktaki **nokta yeşilse** sunucuya zaten bağlısın, bu
+adımı atla. Kırmızıysa: sağ üstteki **ayar ikonuna** (üç yatay çizgi) bas →
 sunucu adresini yaz → **"Kaydet ve dene"**.
 
 Format: `http://192.168.1.110:8000` (başına `http://`, sonuna port)
@@ -68,11 +69,20 @@ yeniden girmen gerekmez ve APK'yı yeniden derlemek gerekmez.
 
 ## 5. Kullan
 
-- **Kamera** → tepsiyi çek
-- **Galeri** → hazır fotoğraf seç (yedek plan için)
+- **Fotoğraf çek** → tepsiyi çek
+- **Galeriden** → hazır fotoğraf seç
+- **Örnek tepsiyle dene** → uygulamayla gelen örnek fotoğrafı GERÇEK sunucuya
+  gönderir (sahte sonuç değil). Kamera/ışık sorun çıkarırsa **yedek plan.**
 
-Sonuç kartlarında: yemek adı, güven yüzdesi, içindekiler, kesin alerjenler,
-olası alerjenler, bilgilendirme notları ve uyarı metni.
+Sonuç ekranı:
+1. Fotoğrafın üstünde her yemeğin numaralı, renkli etiketi
+   (yeşil = tanındı, turuncu = emin değil, gri = tanınamadı)
+2. Kırmızı **tepsi özeti** — tepsideki tüm kesin alerjenler, hangi tabaktan
+   geldiği numarayla
+3. **Tabak kartları** — aynı numaralar; alerjenler, olası alerjenler, açılır
+   "İçindekiler ve bilgilendirme"
+
+Ekran görüntüleri: `rapor/gorseller/uygulama_*.png`
 
 ---
 
@@ -104,5 +114,5 @@ ediyor, "hangi tepsi" ayrımı yapmıyor (rapor §6.2e'de sınırlılık olarak 
 - [ ] Laptop IP öğrenildi ve uygulamaya girildi, "Kaydet ve dene" başarılı
 - [ ] Telefon hotspot + laptop bağlı (internetsiz senaryo denendi)
 - [ ] Bir kere boş/test isteği atıldı (model ısındı)
-- [ ] Yedek: 2-3 hazır fotoğraf galeride + önceden çekilmiş video
+- [ ] Yedek: "Örnek tepsiyle dene" çalışıyor + 2-3 hazır fotoğraf galeride
 - [ ] Bezelyeli tepsi riskli — kullanılacaksa önce test et (rapor §6.2e)

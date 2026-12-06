@@ -31,7 +31,7 @@
 
 ```
 Tepsi fotoğrafı
-  → [1] YOLO11 ile yemek bölgelerini tespit et
+  → [1] YOLOv8m ile yemek bölgelerini tespit et
   → [2] Her bölgeye üst kategori + alt sınıf ata
   → [3] Güven eşiği kontrolü (emin değilse "tanınamadı")
   → [4] Tanınan yemeği reçete veritabanıyla eşleştir
@@ -239,7 +239,7 @@ python -m pytest -q                          # 19/19 test
 
 ### 🔴 BEKLEYEN
 1. ~~Model eğitimi~~ ✅ **best.pt hazır** (YOLOv8m, mAP@50 %92,0)
-2. ~~best.pt'yi sunucuya koy~~ ✅ gerçek model yükleniyor, 24/24 test geçiyor
+2. ~~best.pt'yi sunucuya koy~~ ✅ gerçek model yükleniyor, 24/24 Python + 8/8 Flutter testi geçiyor
 3. ~~Gerçek tepsi fotoğrafıyla uçtan uca deneme~~ ✅ **ÇALIŞTI** (2026-12-06):
    3/3 tabak bulundu — puding %93 (süt+glüten+yumurta), makarna %89
    (glüten+süt), tanınmayan ana yemek doğru şekilde "kategori_belirsiz"
@@ -425,7 +425,7 @@ TFLite, genişletilmiş bilgilendirme katmanı, daha çok sınıf. Ne öğrendik
 
 ## 12. YENİ SOHBETE NOT
 Devam ederken: bu dosyayı + `ILERLEME.md`'yi oku. Kod `Desktop\yemek_proje\`'de,
-**24/24 test geçiyor. best.pt HAZIR** (YOLOv8m, mAP@50 %92,0) ve sunucuya bağlı.
+**24/24 Python + 8/8 Flutter testi geçiyor. best.pt HAZIR** (YOLOv8m, mAP@50 %92,0) ve sunucuya bağlı.
 Kalan kritik yol: gerçek tepsi fotoğrafıyla uçtan uca deneme → eşik taraması →
 Flutter cihaz provası → rapor PDF.
 DİKKAT: sınıf sırası ağırlık dosyasından okunur (EVREN alfabetik sıralıyor),

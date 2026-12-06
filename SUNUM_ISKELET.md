@@ -43,11 +43,17 @@
 10. **Deneysel Sonuçlar** — metrikler (üst ≥%85 / alt ≥%75), P/R/F1, karışıklık
     matrisi, eşik grafiği, örnek görsel çıktılar (başarılı + başarısız).
 
-11. **Mobil mimari** — Flutter + laptop FastAPI; *neden sunucu tarafı* (mobilde
-    TFLite elle NMS riskli, 10 günde biter); hotspot ile internetsiz demo.
+11. **Mobil mimari + arayüz** — Flutter + laptop FastAPI; *neden sunucu
+    tarafı* (mobilde TFLite elle NMS riskli); hotspot ile internetsiz demo.
+    Ekran görüntüleri hazır: `rapor/gorseller/uygulama_2_sonuc_ust.png`
+    (fotoğrafta numaralı yemek adları + kırmızı alerjen özeti) ve
+    `uygulama_3_sonuc_alt.png` (tanınmayan yemek → "personele danışın").
+    *Neden tanınmayan yemekte susuyoruz?* → yanlış alerjen vermek, hiç
+    vermemekten tehlikeli.
 
 12. **DEMO** — canlı: yemekhanede çekilmiş **yeni** tepsi fotoğrafı (md.4).
-    Yedek: önceden çekilmiş video + birkaç hazır fotoğraf (internet/ışık riskine karşı).
+    Yedek: uygulamadaki **"Örnek tepsiyle dene"** (gerçek sunucuya gider) +
+    birkaç hazır fotoğraf. Bezelyeli tepsiden kaçın (rapor §6.2e).
 
 13. **Sonuç & Gelecek** — güçlü/zayıf yönler, ne öğrendik, cihaz-üstü TFLite,
     daha fazla sınıf/veri.

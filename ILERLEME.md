@@ -4,6 +4,60 @@ Her adım (olumlu ✅ / olumsuz ⚠️/❌) buraya kaydedilir. En yeni en üstte
 
 ---
 
+## 2026-12-06 — gece (MOBİL ARAYÜZ YENİDEN TASARLANDI + proje denetimi)
+
+- ✅ **Mobil arayüz baştan tasarlandı** (Büşra: "yemeğin üstünde adı yazsın,
+      altta alerjen uyarıları versin, düzenli ve estetik olsun"):
+      - **Fotoğraf üstünde** her yemeğin kutusu + numaralı, duruma göre renkli
+        ad etiketi (yeşil tanındı / turuncu emin değil / gri tanınamadı).
+        Sunucu `kutu` koordinatlarını zaten gönderiyordu, uygulama okumuyordu.
+      - **Tepsi özeti:** tepsideki tüm kesin alerjenler tek kartta, simgeli,
+        hangi tabaktan geldiği numarayla ("🥛 Süt ①②").
+      - **Tabak kartları:** aynı numaralar; önce alerjenler (kaynağıyla:
+        "Süt · tereyağı"), sonra olası, en altta açılır içindekiler/bilgilendirme.
+      - Gradyanlı başlık + **sunucu durum noktası** (yeşil/kırmızı, dokununca
+        tekrar dener), boş ekranda 3 adımlı anlatım, yükleniyor katmanı,
+        hata kartı, uyarı metni tek sefer en altta.
+      - **"Örnek tepsiyle dene"** butonu: gömülü örnek fotoğrafı GERÇEK sunucuya
+        gönderir. Demo yedeği + PC'de tasarım kontrolü için.
+      - Kod üç dosyaya bölündü: `tema.dart` (renkler), `bilesenler.dart`
+        (parçalar), `main.dart` (ekran mantığı).
+- ✅ **Tasarım headless Chrome ekran görüntüsüyle doğrulandı.** İlk turda iki
+      kusur bulunup düzeltildi: dar kutuda (puding) ad etiketi tamamen
+      kayboluyordu → etiket kutu genişliğinden bağımsız yapıldı; "Süt · süt"
+      tekrarı → malzeme adı alerjen adıyla aynıysa gizleniyor.
+      Görüntüler: `rapor/gorseller/uygulama_1/2/3_*.png`.
+- ✅ **Flutter testleri 3 → 8.** Yeni: kutu okuma, başlıklar ve iki proje kuralı
+      arayüz testiyle kilitlendi — tanınmayan yemekte alerjen gösterilmez;
+      "alerjen içermez" hiçbir yerde yazmaz. `flutter analyze` temiz.
+- ✅ Release APK yeniden derlendi (49 MB) → `Desktop\YemekAlerjen.apk`.
+
+- 🔎 **Proje denetimi** — bulunan ve düzeltilenler:
+      - 🔴 **Rapor §5.1** "servis_id bazlı %70/%10/%20 ayrım" diyordu; gerçekte
+        EVREN rastgele tabakalı %70/%20/%10 yaptı. Uygulanan yazıldı + k≈1
+        sızıntı gerekçesi.
+      - 🔴 **Rapor §5.3** "eşikler doğrulama kümesinde tarandı" diyordu —
+        **taranmadı.** Varsayılan değerler olduğu ve `kararsiz`ın gerçek
+        modelde oluşmadığı açıkça yazıldı.
+      - Rapor §5.5 (mobil) ve §7 (güçlü/zayıf yönler) gerçek duruma göre
+        yeniden yazıldı; §8'e 18 reçete kaynağı `yemekler.json`'dan aktarıldı.
+      - README'de `siniflar.txt # (EVREN sırası)` yazıyordu — **tam tersi**;
+        düzeltildi. Yeni dosyalar yapıya eklendi.
+      - `mobil/README.md` hâlâ "flutter create yapılmadı" diyordu, baştan yazıldı.
+      - GENEL_OZET'te "YOLO11" ve test sayıları güncellendi.
+      - Kontrol edildi, sorun yok: 9 sınıfın 9'unun reçetesi var, hepsi
+        doğrulanmış ve ikişer kaynaklı; `alerjen_hesapla.py` eksik bildirmiyor.
+- ✅ **`YARIN_DEVAM.md` yazıldı** — devralan kişi için durum, 3 komutla
+      çalıştırma, öncelikli yapılacaklar (P0 teslim / P1 demo / P2 iyileştirme),
+      tuzaklar ve rapora lazım sayılar.
+
+- ⚠️ **Açık kalanlar** (ayrıntı `YARIN_DEVAM.md`):
+      teslim tarihi (7/8 Aralık) teyidi · rapor §3 literatür özetleri ve §4 veri
+      sayıları · eşik taraması (veri gerekli) · APK'nın gerçek telefonda
+      denenmesi · `kararsiz` top-2 · bezelye demo riski.
+
+---
+
 ## 2026-12-06 — akşam (GERÇEK TEPSİ FOTOĞRAFIYLA UÇTAN UCA DOĞRULAMA ✅)
 
 - ✅ **Sistem ilk kez gerçek yemekhane fotoğrafında çalıştı.** Büşra'nın çektiği

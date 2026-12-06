@@ -20,3 +20,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/ornek_tepsi.jpg   # "Örnek tepsiyle dene" — gerçek sunucuya gönderilir

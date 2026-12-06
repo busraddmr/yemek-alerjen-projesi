@@ -52,8 +52,15 @@ edilen sonuçlar: **mAP@50 %92,0 — Precision %97,3, Recall %90,7, F1 %90,5**
   - Puding sınıfı en az örnekli; [DOLDURULACAK] ile dengelendi.
 
 ## 5. Yöntem (her bileşen ayrı alt başlık)
-1. **Veri hazırlık** — `01_veri_hazirlik.py`: dhash ile `servis_id`, manifest,
-   servis_id bazlı %70/%10/%20 ayrım (md.9 — aynı tepsi aynı kümede).
+1. **Veri hazırlık ve küme ayrımı** — Etiketleme ve eğitim EVREN platformunda
+   yapıldı. Platform veriyi görüntü düzeyinde **rastgele tabakalı %70 eğitim /
+   %20 doğrulama / %10 test** olarak ayırdı (her sınıf bu oranla dağıtıldı).
+   md.9'un "aynı servis aynı kümede" şartı, veri toplamada her tepsinin yalnızca
+   bir kez fotoğraflanmasıyla sağlandı: tepsi başına foto k ≈ 1 olduğundan
+   rastgele ayrımda sızıntı olasılığı 1 − Σpᵢᵏ = %0'dır (bkz. §6.2).
+   > ⚠️ İlk planımız `01_veri_hazirlik.py` ile dhash tabanlı `servis_id` bazlı
+   > ayrımdı; eğitim EVREN'e taşınınca platformun ayrımı kullanıldı ve yerine
+   > yukarıdaki sızıntı analizi yapıldı. Rapora planı değil, UYGULANANI yazın.
 2. **Model** — **YOLOv8m**, Nesne Tespiti; 14 düz sınıf, hiyerarşi isim önekinde
    (`ana_yemek_*`). Eğitim EVREN platformunda (ultralytics 8.3.0, 4× GPU,
    640 px, batch 436, patience 50, optimizer auto, seed 0, pretrained COCO).
@@ -64,12 +71,26 @@ edilen sonuçlar: **mAP@50 %92,0 — Precision %97,3, Recall %90,7, F1 %90,5**
    > bölümünde "denedik, ölçtük, seçtik" anlatısı puan getirir.
 3. **Belirsizlik mantığı** — τ1 (alt sınıf), τ2 (kategori), δ (top1-top2).
    Davranış: tanındı / "kategori — tanınamadı" / iki yemek birlikte / tanınamadı
-   (md.9, md.10). Eşikler doğrulama kümesinde tarandı (bkz. §6).
+   (md.9, md.10). Kullanılan değerler τ1 = 0,60, τ2 = 0,30, δ = 0,15'tir.
+   > ⚠️ **Eşikler henüz taranmadı** — bunlar varsayılan değerlerdir. Tarama araç
+   > zinciri hazır (`03_dogrulama_tahmin.py` → `esik_tarama.py`, §6.3) ama
+   > doğrulama kümesi dosyaları EVREN'den indirilmedi. Tarama yapılmadan rapora
+   > "eşikler tarandı" YAZILMAMALI; yapılamazsa sınırlılık olarak belirtilmeli.
+   > Ayrıca "iki yemek birlikte" (`kararsiz`) durumu gerçek modelde
+   > oluşmamaktadır: sunucu ikinci en olası sınıfı henüz çıkarmıyor
+   > (`sunucu/model.py`, `YoloModel.tahmin`). Arayüz bu durumu destekliyor.
 4. **Reçete & alerjen** — `yemekler.json` + `icerik_alerjen.json`; alerjen
    malzemeden türetilir (`alerjen_hesapla.py`), görüntüden DEĞİL (md.8). TGK Ek-1,
    14 grup. "Alerjen içermez" denmez.
-5. **Mobil + sunucu** — Flutter istemci + laptopta FastAPI çıkarım; demo'da
-   hotspot ile internetsiz çalışır.
+5. **Mobil + sunucu** — Flutter istemci + laptopta FastAPI çıkarım (tek
+   fotoğraf ≈ 1,6 sn); demo'da hotspot ile internetsiz çalışır. Arayüz, her
+   yemeğin adını fotoğraf üzerinde numaralı ve duruma göre renklendirilmiş
+   (tanındı / emin değil / tanınamadı) bir etiketle gösterir; altında tepsideki
+   tüm kesin alerjenleri tabak numaralarıyla birleştiren bir özet ve tabak
+   başına kartlar yer alır. İki güvenlik kuralı (tanınmayan yemek için alerjen
+   gösterilmemesi; "alerjen içermez" ifadesinin hiç kullanılmaması) arayüz
+   testleriyle güvence altına alınmıştır. Ekran görüntüleri:
+   `rapor/gorseller/uygulama_*.png`.
 
 ## 6. Deneysel Sonuçlar
 
@@ -324,9 +345,20 @@ Görseller: `rapor/gorseller/tepsi_02_bezelye_tespit.png` ve
 - Beklenen vs. elde edilen, yorum.
 
 ## 7. Sonuçlar ve Yorumlanması
-- Güçlü yönler (uçtan uca çalışan sistem, güvenli alerjen sunumu, servis_id ile
-  dürüst değerlendirme). Zayıf yönler (yenmiş tabak, sınıf dengesizliği, cihaz
-  çeşitliliği). Gelecek: daha çok veri, cihaz-üstü TFLite, sınıf ekleme.
+- **Güçlü yönler:** uçtan uca çalışan sistem (fotoğraf → tespit → reçete →
+  alerjen → mobil ekran); 14 sınıfın 13'ünde %94–99 duyarlılık; güvenli alerjen
+  sunumu (tanınmayan yemekte susma, "içermez" dememe, alerjen kaynağını
+  gösterme); küme sızıntısının analiz edilmesi; eğitim platformunun sınıf
+  sıralamasından kaynaklanan ve her uyarıyı yanlış yemeğe bağlayacak bir
+  hatanın yakalanıp testle kilitlenmesi (§6.2b).
+- **Zayıf yönler:** yüksek güvenle yapılan hatalara karşı eşik mekanizmasının
+  koruma sağlamaması (bezelye→fasulye, §6.2e); eşiklerin taranmamış olması;
+  `yardimci_yemek_diger` sınıfının veri yetersizliği; sınıf dengesizliği;
+  yenmiş/yarım tabaklar; ağırlıklı iPhone; model komşu tepsideki yemekleri de
+  tespit ediyor (tepsi ayrımı yok).
+- **Gelecek çalışma:** daha çok ve daha çeşitli veri (özellikle görsel olarak
+  benzer baklagil yemekleri), ikinci en olası sınıfın gösterilmesi, eşik
+  taraması, cihaz-üstü TFLite, tepsi sınırı tespiti.
 
 ### Alerjen kapsamı — önemli kavramsal sınırlılık (tartışma için güçlü nokta)
 Sistem yalnızca **TGK Ek-1'deki 14 YASAL olarak bildirimi zorunlu alerjen
@@ -357,3 +389,32 @@ gerektirir:
 ## 8. Kaynakça
 - Bilimsel referans kurallarına uy; internet kaynaklarında **URL + erişim tarihi**
   (md.8). Reçete kaynakları (her yemek ≥2) `yemekler.json`'dan buraya aktarılır.
+
+### Reçete kaynakları (`veritabani/yemekler.json`'dan otomatik aktarıldı)
+
+- Çikolatalı Puding Tarifi (videolu) - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/video/cikolatali-puding-tarifi/ (Erişim: 2026-11-28) — *Puding (Çikolatalı)*
+- Ev Yapımı Çikolatalı Puding (videolu) - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/ev-yapimi-cikolatali-puding-videolu/ (Erişim: 2026-11-28) — *Puding (Çikolatalı)*
+- Tel Tel Çıtır Çıtır Şerbetli Kadayıf Tatlısı - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/tel-tel-citir-citir-serbetli-kadayif-tatlisi/ (Erişim: 2026-11-28) — *Kadayıf (Cevizli Tel Kadayıf)*
+- Kadayıf Tatlısı (Klasik, Cevizli) - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/kadayif-tatlisi-klasik-cevizli/ (Erişim: 2026-11-28) — *Kadayıf (Cevizli Tel Kadayıf)*
+- Cevizli Baklava Tarifi - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/cevizli-baklava-tarifi-1057035/ (Erişim: 2026-11-28) — *Baklava*
+- Cevizli Baklava - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/cevizli-baklava-2014511/ (Erişim: 2026-11-28) — *Baklava*
+- Tereyağlı Pirinç Pilavı (Tane Tane) - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/tereyagli-pirinc-pilavi-tane-tane/ (Erişim: 2026-11-28) — *Pirinç Pilavı*
+- Ölçüsü Şaşmaz Tereyağlı Pirinç Pilavı - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/olcusu-sasmaz-tereyagli-pirinc-pilavi/ (Erişim: 2026-11-28) — *Pirinç Pilavı*
+- Demleme Usulü Salçalı Makarna - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/demleme-usulu-salcali-makarna/ (Erişim: 2026-11-28) — *Makarna (Salçalı)*
+- Şipşak Naneli Salçalı Makarna (videolu) - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/sipsak-naneli-salcali-makarna/ (Erişim: 2026-11-28) — *Makarna (Salçalı)*
+- Bulgur Pilavı Tarifi (videolu) - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/bulgur-pilavi-tarifi/ (Erişim: 2026-11-28) — *Bulgur Pilavı*
+- Tam Ölçülü Salçalı Bulgur Pilavı - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/tam-olculu-salcali-bulgur-pilavi/ (Erişim: 2026-11-28) — *Bulgur Pilavı*
+- Zeytinyağlı Patatesli Taze Fasulye Tarifi - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/zeytinyagli-patatesli-taze-fasulye-tarifi/ (Erişim: 2026-11-28) — *Taze Fasulye (Zeytinyağlı)*
+- Patatesli Taze Fasulye Yemeği - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/patatesli-taze-fasulye-yemegi-9275959/ (Erişim: 2026-11-28) — *Taze Fasulye (Zeytinyağlı)*
+- Ev Yapımı Yumuşacık Et Döner (yoğurtlu terbiye + tereyağı) - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/ev-yapimi-yumusacik-et-doner/ (Erişim: 2026-11-28) — *Et Döner*
+- Et Döner (Et Dürüm) - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/et-doner-et-durum/ (Erişim: 2026-11-28) — *Et Döner*
+- Etli Bezelye Yemeği (Patatesli Havuçlu) - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/etli-bezelye-yemegi-patatesli-havuclu/ (Erişim: 2026-11-28) — *Bezelye (Etli)*
+- Etli Bezelye Tarifi (videolu) - Nefis Yemek Tarifleri. https://www.nefisyemektarifleri.com/etli-bezelye-tarifi/ (Erişim: 2026-11-28) — *Bezelye (Etli)*
+
+### Mevzuat
+
+- Türk Gıda Kodeksi Gıda Etiketleme ve Tüketicileri Bilgilendirme Yönetmeliği, Resmî Gazete, 26.01.2017, Sayı 29960 (mükerrer), Ek-1. [Esma: resmi URL + erişim tarihi eklenecek]
+
+### Akademik kaynaklar
+
+- [Esma: §3'teki çalışmaların tam künyeleri buraya; en az 5]

@@ -88,6 +88,18 @@ class Alternatif {
       );
 }
 
+/// Tespit kutusu — sunucudan normalize (0-1) gelir: merkez x,y + genişlik,yükseklik.
+/// (API'de yükseklik alanının adı 'y2'; bkz. sunucu/main.py tespiti_isle.)
+class Kutu {
+  final double x, y, g, h;
+  const Kutu(this.x, this.y, this.g, this.h);
+  static Kutu? json(dynamic j) {
+    if (j is! Map) return null;
+    double d(dynamic v) => (v as num? ?? 0).toDouble();
+    return Kutu(d(j['x']), d(j['y']), d(j['g']), d(j['y2']));
+  }
+}
+
 class Tespit {
   final String durum; // tanindi | kararsiz | kategori_belirsiz | taninamadi
   final String? kategori;
@@ -99,6 +111,7 @@ class Tespit {
   final List<BilgiNotu> bilgiNotlari;
   final List<Alternatif> alternatifler;
   final String uyari;
+  final Kutu? kutu;
 
   Tespit({
     required this.durum,
@@ -111,6 +124,7 @@ class Tespit {
     required this.bilgiNotlari,
     required this.alternatifler,
     required this.uyari,
+    this.kutu,
   });
 
   factory Tespit.json(Map<String, dynamic> j) => Tespit(
@@ -132,6 +146,7 @@ class Tespit {
             .map((a) => Alternatif.json(a))
             .toList(),
         uyari: j['uyari'] ?? '',
+        kutu: Kutu.json(j['kutu']),
       );
 }
 
