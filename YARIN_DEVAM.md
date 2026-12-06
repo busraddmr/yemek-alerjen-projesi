@@ -20,14 +20,16 @@ Wi-Fi/hotspot zorunluluğu kalktı — APK tek başına çalışır.
   tanınmayan ana yemek doğru şekilde adsız/alerjensiz kaldı.
 - **APK artık ~200 MB** (model + ONNX Runtime native kütüphaneleri gömülü
   olduğu için büyüdü — beklenen, sorun değil).
-- **⚠️ ÖNEMLİ KISIT:** Cihazdaki model hâlâ eski **`best.pt`** (YOLOv8m,
-  mAP50 %92,0) — yeni 4 aday modelden (`yolo11m_arttırılmıs` vb.) hiçbiri bu
-  makinede yok (`.pt` dosyaları `.gitignore`'da, GitHub'a hiç gitmedi).
-  Takım `yolo11m_arttırılmıs`'ı mobilde kullanmak isterse, o ağırlığı önce
-  ONNX'e çevirip (`model.export(format='onnx')`) `mobil/assets/model/best.onnx`
-  yerine koyup `mobil/lib/cihaz/model_calistir.dart`'taki `cihazSiniflari`
-  listesini o modelin kendi sınıf sırasıyla güncellemek gerekir (sıra
-  tuzağı — bkz. aşağıdaki "Dikkat" bölümü, burada da geçerli).
+- **✅ GÜNCELLEME (22:50):** Yukarıdaki kısıt giderildi — Nazenin
+  `yolo11m_arttırılmıs.pt`'yi ayrıca gönderdi, ONNX'e çevrildi ve cihaz
+  modeli bu oldu. `modeller/yolo11m_arttırılmıs.pt` artık repoda (`.gitignore`
+  istisnası eklendi, `best.pt` gibi). Sınıf sırası aynı çıktı (alfabetik,
+  `cihazSiniflari` listesi değişmedi). Yeni gerçek tepsi fotoğrafıyla
+  (bezelye riski testi) da doğrulandı: bezelye artık %92,8 ile DOĞRU
+  tanınıyor (eski modeldeki "Taze Fasulye" yanılgısı bu fotoda çıkmadı —
+  tek foto, genelleme için yetersiz ama olumlu işaret).
+  `mobil/assets/model/best.onnx` artık bu modelin ONNX hali; mobil
+  arayüzde "Model: yolo11m_arttırılmıs (cihazda)" yazıyor.
 - **Sunucu modu TAMAMEN SİLİNMEDİ**, sadece mobil uygulama artık ona
   bağlanmıyor. `sunucu/`, `model_sec.py`, `MODEL_SKORLARI.md` §3 mobil saha
   testi akışı hâlâ çalışıyor — 4 modeli karşılaştırmak için hâlâ o yöntem

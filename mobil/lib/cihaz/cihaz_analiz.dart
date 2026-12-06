@@ -34,7 +34,7 @@ class CihazMotoru {
     final sureMs = DateTime.now().difference(bas).inMilliseconds;
     return AnalizSonucu(
       tespitler: tespitler,
-      model: 'best (cihazda)',
+      model: 'yolo11m_arttırılmıs (cihazda)',
       sureMs: sureMs,
     );
   }

@@ -6,9 +6,11 @@ __pycache__/
 venv/
 
 # Model ağırlığı
-# best.pt artık repoda tutuluyor (45MB, EVREN yolo8_m_v2 mAP50:%92)
+# best.pt (eski) ve seçilen yolo11m_arttırılmıs (6 Aralık, mobilde aktif
+# model) repoda tutuluyor — ikisi de GitHub sınırının çok altında.
 *.pt
 !best.pt
+!modeller/yolo11m_arttırılmıs.pt
 
 # Test çıktıları (geçici, silinebilir)
 test_veri/
