@@ -311,8 +311,14 @@ Görseller: `rapor/gorseller/tepsi_02_bezelye_tespit.png` ve
 - `yardimci_yemek_diger` sınıfı için hedefli veri toplanması (2 örnek).
 - gidav2/v2'deki 4.804 görsel ile matristeki 3.203 etiketli nesne arasındaki
   ilişki: görsel sayısı mı, nesne sayısı mı, artırma dahil mi?
-- **Eşik grafiği (md.11):** τ1/τ2/δ taramasının eğrisi + seçilen nokta gerekçesi
-  (`esik_tarama.py` çıktısı).
+- **Eşik grafiği (md.11):** τ1/τ2/δ taramasının eğrisi + seçilen nokta gerekçesi.
+  Araç zinciri hazır ve uçtan uca denendi:
+  `python 03_dogrulama_tahmin.py <veri_klasoru> --kume val` → CSV üretir,
+  `python esik_tarama.py --girdi dogrulama_tahmin.csv` → eğriyi ve önerilen τ1'i
+  verir. **Tek eksik girdi: doğrulama kümesinin görüntü + etiket dosyaları**
+  (EVREN'den dışa aktarılmalı). Veri gelmeden bu bölüm doldurulamaz; eşikler
+  şu an gerekçelendirilmemiş varsayılan değerlerdir (τ1=0,60 τ2=0,30 δ=0,15) ve
+  bu, raporda sınırlılık olarak belirtilmelidir.
 - Görsel çıktılar: örnek tepsi → kutulu tahmin → ekran kartı (başarılı + başarısız
   örnek).
 - Beklenen vs. elde edilen, yorum.

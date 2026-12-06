@@ -44,6 +44,31 @@ Her adım (olumlu ✅ / olumsuz ⚠️/❌) buraya kaydedilir. En yeni en üstte
       Kullanım: `python 02_sizinti_kontrol.py <evren_veri_klasoru>`
       Veri elde yoksa indirmeden hesap yapan mod: `--tepsi-basina <k>`.
 
+- ✅ **MOBİL DEMO HAZIR.** Sunucu `0.0.0.0:8000`'de ayakta, LAN üzerinden
+      doğrulandı: `/saglik` → `gercek_model: true`, `/analiz` → **1,6 saniyede**
+      doğru sonuç. Güvenlik duvarında python.exe için Public profilde Inbound
+      Allow kuralı mevcut (ek kural gerekmedi). AndroidManifest'te
+      `usesCleartextTraffic`, INTERNET ve CAMERA izinleri zaten vardı.
+      `api.dart` varsayılan adresi emülatör IP'sinden (10.0.2.2) laptopun
+      gerçek LAN IP'sine (192.168.1.110) çekildi; uygulamadaki ⚙ ayar ekranı
+      sayesinde IP telefondan değiştirilebiliyor, APK yeniden derlemek gerekmiyor.
+      **`MOBIL_DEMO.md` yazıldı:** kurulum, IP tablosu (aynı Wi-Fi / laptop
+      hotspot / telefon hotspot / emülatör), APK kurulumu, sorun giderme,
+      demo kontrol listesi. Release APK derleniyor.
+
+- ✅ **EŞİK TARAMASI ZİNCİRİ TAMAMLANDI (md.11) — tek eksik veri.**
+      `esik_tarama.py` vardı ama girdi CSV'sini üreten halka yoktu.
+      **`03_dogrulama_tahmin.py` yazıldı:** best.pt'yi doğrulama kümesinde
+      çalıştırıp `dosya,gercek_sinif,tahmin_sinif,guven` CSV'sini üretiyor.
+      Zincir uçtan uca denendi, çalışıyor:
+          python 03_dogrulama_tahmin.py <veri_klasoru> --kume val
+          python esik_tarama.py --girdi dogrulama_tahmin.csv
+      Sınıf adları ağırlıktan okunuyor (sıra tuzağı); etiket dosyaları farklı
+      sırayla dışa aktarıldıysa `--siniflar` ile harici liste verilebiliyor.
+      **Eksik olan tek şey doğrulama kümesinin görüntü+etiket dosyaları.**
+      Gelmeden eşikler gerekçelendirilemez; şu anki τ1=0,60 τ2=0,30 δ=0,15
+      varsayılan değerler ve raporda sınırlılık olarak yazıldı (§6.3).
+
 - ✅ **SINIF BAZLI METRİKLER (TAM MATRİS) — MODEL SAĞLIKLI.**
       ⚠️ Düzeltme: önce gelen ekran görüntüsü ÜSTTEN KIRPIKTI, `ana_yemek_bezelye`
       ve `ana_yemek_diger` satırları görünmüyordu. O kırpık görüntüden

@@ -42,10 +42,18 @@ ipconfig
 
 ## 3. Uygulamayı kur
 
-APK: `mobil/build/app/outputs/flutter-apk/app-release.apk`
+**APK hazır ve masaüstünde: `C:\Users\demir\Desktop\YemekAlerjen.apk`** (46 MB)
+(Orijinali: `mobil/build/app/outputs/flutter-apk/app-release.apk`)
 
 Telefona kopyala (USB / WhatsApp / Drive), dosyaya dokun, kur.
 "Bilinmeyen kaynak" uyarısı çıkarsa izin ver.
+
+> APK repoya konmadı (46 MB). Yeniden derlemek gerekirse:
+> ```
+> cd C:\Users\demir\Desktop\yemek_proje\mobil
+> C:\flutter\flutter\bin\flutter build apk --release
+> ```
+> (flutter PATH'te değil, tam yol gerekiyor. İlk derleme ~6,5 dakika sürdü.)
 
 ## 4. Uygulamada IP'yi ayarla
 
