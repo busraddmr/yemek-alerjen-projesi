@@ -545,7 +545,7 @@ class TepsiOzeti extends StatelessWidget {
                     '$bilinmeyen yemek tanınamadı. Bu yemekler için alerjen '
                     'bilgisi verilemiyor, lütfen yemekhane personeline danışın.',
                     style: const TextStyle(
-                        fontSize: 13, color: Color(0xFF7C2D12), height: 1.35),
+                        fontSize: 13, color: Renk.dikkat, height: 1.35),
                   ),
                 ),
               ]),
@@ -569,7 +569,7 @@ class _OzetCipi extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Renk.yuzey,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: Renk.tehlike.withValues(alpha: 0.3)),
       ),
@@ -633,6 +633,106 @@ class _GuvenHalkasi extends StatelessWidget {
             style: TextStyle(
                 fontSize: 13.5, fontWeight: FontWeight.w800, color: renk)),
       ]),
+    );
+  }
+}
+
+/// Kompakt tabak satırı — Sonuçlar ekranında liste hâlinde kullanılır.
+/// Dokununca TespitKarti'nin TAMAMI alt sayfada (bottom sheet) açılır; uzun
+/// alerjen detayları artık her zaman açık durmaz (Nazenin'in geri bildirimi).
+class TabakSatiri extends StatelessWidget {
+  final int no;
+  final Tespit t;
+  const TabakSatiri({super.key, required this.no, required this.t});
+
+  @override
+  Widget build(BuildContext context) {
+    final renk = durumRengi(t.durum);
+    final bilinir = alerjenBilinir(t);
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: () => showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (ctx) => DraggableScrollableSheet(
+            initialChildSize: 0.75,
+            minChildSize: 0.4,
+            maxChildSize: 0.94,
+            expand: false,
+            builder: (ctx, kaydirma) => Container(
+              decoration: const BoxDecoration(
+                color: Renk.zemin,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              ),
+              child: Column(children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 10),
+                  child: _SurukleTutamaci(),
+                ),
+                Expanded(
+                  child: ListView(
+                    controller: kaydirma,
+                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 24),
+                    children: [TespitKarti(no: no, t: t)],
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(children: [
+            Container(
+              width: 32,
+              height: 32,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: renk, shape: BoxShape.circle),
+              child: Text('$no',
+                  style: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13.5)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(kartBasligi(t),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.w700, color: Renk.murekkep)),
+                  const SizedBox(height: 2),
+                  Text(kartAltBasligi(t),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 11.5, color: Renk.soluk)),
+                ],
+              ),
+            ),
+            if (bilinir) ...[
+              _GuvenHalkasi(guven: t.guven, renk: renk),
+              const SizedBox(width: 6),
+            ],
+            const Icon(Icons.chevron_right, color: Renk.soluk),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _SurukleTutamaci extends StatelessWidget {
+  const _SurukleTutamaci();
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 4,
+      decoration: BoxDecoration(
+          color: Renk.cizgi, borderRadius: BorderRadius.circular(4)),
     );
   }
 }

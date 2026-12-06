@@ -1,5 +1,59 @@
 # Devir Notu — Projeyi Devralan İçin
 
+## 🏗️ 7 Aralık — 5 ekranlı mimari + koyu tema + alerjen DB genişletildi
+
+Mobil uygulama **tek ekranlı yapıdan 5 ayrı ekrana** bölündü (alt gezinme
+çubuğu ile): **Karşılama** (ilk açılışta tek seferlik onboarding) →
+**Ana Sayfa** → **Tara** (fotoğraf çek/galeri/örnek tepsi) → **Sonuçlar**
+(tespit kutuları + alerjen özeti + kompakt tabak listesi) → **Bilgi**.
+Analiz sırasında artık ayrı bir **tam ekran tarama animasyonu**
+(`TaramaAnimasyonEkrani` — köşe çerçeveli radar tarzı animasyon) açılıyor.
+Alerjen açıklamaları artık **her zaman açık değil**, tabağa dokununca alt
+sayfa (`DraggableScrollableSheet`) olarak açılıyor — Nazenin'in isteği
+(uzun açıklamalar artık varsayılan gizli).
+
+- **Yeni dosyalar:** `mobil/lib/ekranlar/` altında `karsilama_ekrani.dart`,
+  `ana_iskelet.dart` (paylaşılan durum + alt nav burada), `ana_sayfa_ekrani.dart`,
+  `tara_ekrani.dart`, `tarama_animasyon_ekrani.dart`, `sonuclar_ekrani.dart`,
+  `bilgi_ekrani.dart`. `bilesenler.dart`'a `TabakSatiri` (kompakt satır +
+  alt sayfa) ve `_SurukleTutamaci` eklendi.
+- **⚠️ ÖNEMLİ — model/API mantığı DEĞİŞMEDİ.** Bu değişiklik sadece
+  navigasyon/görünüm katmanı. ONNX çalıştırma, NMS, top-2 türetme, 3 katmanlı
+  alerjen mantığı (`cihaz/` klasörü) **tek satır bile değişmedi**.
+- **İsim korundu:** uygulama adı hâlâ "Yemek & Alerjen" (bir arkadaşın
+  gönderdiği "FoodLens AI" turuncu/siyah tasarım promptundaki isim/renk
+  **bilerek kullanılmadı** — kullanıcı açıkça "ismi FoodLens'e çevirme"
+  dedi, yeşil palet korundu).
+- **Koyu tema**: `tema.dart`'taki `Renk` sınıfı tamamen koyu orman yeşili
+  zemine çevrildi (`zemin` #11201A, kart yüzeyi #1A2B22, metin neredeyse
+  beyaz). `ColorScheme.fromSeed`'e `brightness: Brightness.dark` eklendi
+  (yoksa NavigationBar'daki seçili olmayan ikon/etiketler otomatik koyu
+  renk hesaplayıp görünmez oluyordu). İki yerde unutulmuş **sabit açık
+  renk** bulundu ve düzeltildi: alerjen özet çipleri (`_OzetCipi`,
+  `Colors.white` → `Renk.yuzey`) ve "yemek tanınamadı" uyarı metni
+  (`Color(0xFF7C2D12)` → `Renk.dikkat`) — ikisi de koyu zeminde okunmaz
+  hâldeydi, headless Chrome ekran görüntüsüyle yakalandı.
+- **Doğrulama:** `flutter analyze` temiz, 8/8 Flutter testi geçiyor
+  (ilk test onboarding→Tara akışını da kapsayacak şekilde güncellendi).
+  Ana Sayfa, Sonuçlar (tespit kutuları + alerjen özeti + tabak listesi)
+  ekranları headless Chrome ile hem açık hem koyu temada ekran görüntüsü
+  alınıp kontrast kontrol edildi (`rapor/gorseller/tasarim_v2/09-11`).
+- **Daha önce (aynı gece, bu commitlerden önce) yapılıp push'lanmış ama
+  burada henüz not edilmemiş işler:** marka paleti kırık beyaz/adaçayı/koyu
+  orman yeşiline çevrildi, yazı tipi Plus Jakarta Sans yapıldı (gömülü
+  font, internet gerektirmez), "_diğer" alt sınıflar artık "Diğer Çorba" /
+  "Diğer Ana Yemek" gibi gösteriliyor (`tema.dart` → `digerAdi()`).
+  Alerjen veritabanı domates ötesine genişletildi: patates, havuç, biber,
+  limon için WHO/IUIS doğrulanmış "bilgilendirme" seviyesi kayıtlar
+  eklendi (`veritabani/ek_duyarliliklar.json`, her biri gerçek kaynaklı —
+  uydurma kayıt YOK).
+- **`modeller/yolo11m_arttırılmıs.pt` teyit edildi:** Nazenin'in gönderdiği
+  dosya gerçek ağırlık dosyasıydı (zip olarak paketlenmişti, zaman damgası
+  hatası düzeltilerek yeniden paketlendi), entegre edildi ve ONNX'e
+  çevrildi — mobil arayüzde "yolo11m_arttırılmıs (cihazda)" yazıyor.
+- **Yeni APK** `C:\Users\demir\Desktop\YemekAlerjen.apk`'ye kopyalandı
+  (~192 MB, final kod — bypass yok, onboarding akışı aktif).
+
 ## 🚨 6 Aralık gece — MOBİL ARTIK TAMAMEN OFFLINE (büyük mimari değişiklik)
 
 Mobil uygulama artık **laptop/sunucuya hiç ihtiyaç duymadan**, modeli

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:yemek_alerjen/api.dart';
 import 'package:yemek_alerjen/bilesenler.dart';
@@ -13,12 +14,26 @@ Widget _sar(Widget w) => MaterialApp(
     home: Scaffold(body: SingleChildScrollView(child: w)));
 
 void main() {
-  testWidgets('Ana ekran açılıyor (kamera, galeri, örnek)', (tester) async {
+  testWidgets(
+      'Karşılama -> Ana iskelet -> Tara sekmesi (kamera, galeri, örnek)',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const YemekApp());
-    expect(find.text('Fotoğraf çek'), findsOneWidget);
-    expect(find.text('Galeriden'), findsOneWidget);
-    expect(find.text('Örnek tepsiyle dene'), findsOneWidget);
+    await tester.pumpAndSettle();
+    // İlk açılış: karşılama ekranı
+    expect(find.text('Analize Başla'), findsOneWidget);
+    await tester.tap(find.text('Analize Başla'));
+    await tester.pumpAndSettle();
+    // Ana iskelet açıldı, "Tara" sekmesine geç
+    await tester.tap(find.text('Tara'));
+    await tester.pumpAndSettle();
     expect(find.text('Tepsinin fotoğrafını çek'), findsOneWidget);
+    // Boş-ekran kartı viewport'u doldurduğu için butonlar aşağıda kalabilir.
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(find.text('Fotoğraf Çek'), findsOneWidget);
+    expect(find.text('Galeriden Seç'), findsOneWidget);
+    expect(find.text('Örnek Tepsiyle Dene'), findsOneWidget);
   });
 
   test('Sunucu JSON\'u 3 katmanı ve kutuyla doğru okunuyor', () {

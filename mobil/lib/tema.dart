@@ -1,6 +1,6 @@
 // Renk paleti, tema ve görünüm yardımcıları — tasarım tek yerden değişir.
 //
-// Tasarım dili: kırık beyaz zemin + adaçayı/koyu orman yeşili marka rengi,
+// Tasarım dili: koyu orman yeşili zemin + adaçayı vurgu rengi,
 // Plus Jakarta Sans tipografi, ferah boşluklu yuvarlatılmış kartlar.
 import 'package:flutter/material.dart';
 import 'api.dart';
@@ -11,37 +11,39 @@ import 'api.dart';
 const String yaziAilesi = 'Plus Jakarta Sans';
 
 class Renk {
-  // Marka — koyu orman yeşili (birincil) + adaçayı yeşili (ikincil/vurgu)
-  static const marka = Color(0xFF1F3D2E);
-  static const markaKoyu = Color(0xFF13261C);
-  static const adacayi = Color(0xFF8FA98D);
-  static const adacayiZemin = Color(0xFFE9EFE5);
+  // Marka — parlak orman yeşili (birincil, koyu zeminde kontrast için
+  // aydınlatıldı) + adaçayı yeşili (ikincil/vurgu)
+  static const marka = Color(0xFF4F9574);
+  static const markaKoyu = Color(0xFF0D1B13);
+  static const adacayi = Color(0xFFAEC7A6);
+  static const adacayiZemin = Color(0xFF1E3528);
 
-  static const zemin = Color(0xFFF8F6F0); // sıcak kırık beyaz
-  static const yuzey = Colors.white;
-  static const murekkep = Color(0xFF1C241D);
-  static const soluk = Color(0xFF727C6E);
-  static const cizgi = Color(0xFFE7E3D6);
+  static const zemin = Color(0xFF11201A); // koyu orman yeşili zemin
+  static const yuzey = Color(0xFF1A2B22); // kart yüzeyi, zeminden bir ton açık
+  static const murekkep = Color(0xFFEFF3EC);
+  static const soluk = Color(0xFFA3B29E);
+  static const cizgi = Color(0xFF2B3D32);
 
-  static const tehlike = Color(0xFFC96B61); // yumuşak kırmızı
-  static const tehlikeKoyu = Color(0xFF8A3B33);
-  static const tehlikeZemin = Color(0xFFFBEAE7);
-  static const dikkat = Color(0xFFBD7E35); // pastel turuncu (metin tonu)
-  static const dikkatZemin = Color(0xFFFBEEDA); // pastel turuncu zemin
-  static const bilgi = Color(0xFF3E6B87);
-  static const bilgiZemin = Color(0xFFEAF1F5);
-  static const notrZemin = Color(0xFFF1EFE7);
+  static const tehlike = Color(0xFFE2897E); // yumuşak kırmızı (koyu zeminde)
+  static const tehlikeKoyu = Color(0xFFF0A79D);
+  static const tehlikeZemin = Color(0xFF3B211D);
+  static const dikkat = Color(0xFFE3A862); // pastel turuncu (metin tonu)
+  static const dikkatZemin = Color(0xFF3A2C16); // pastel turuncu zemin
+  static const bilgi = Color(0xFF7FB0CE);
+  static const bilgiZemin = Color(0xFF1C2E36);
+  static const notrZemin = Color(0xFF1E2A21);
 
   // Tespit durumları
-  static const tanindi = Color(0xFF2F6B4F);
-  static const kararsiz = Color(0xFFBD7E35);
-  static const belirsiz = Color(0xFF7D877A);
-  static const taninamadi = Color(0xFFA7AC9F);
+  static const tanindi = Color(0xFF55A67D);
+  static const kararsiz = Color(0xFFE3A862);
+  static const belirsiz = Color(0xFF8E9A8A);
+  static const taninamadi = Color(0xFF6B766A);
 }
 
 ThemeData uygulamaTemasi() {
   final sema = ColorScheme.fromSeed(
       seedColor: Renk.marka,
+      brightness: Brightness.dark,
       primary: Renk.marka,
       secondary: Renk.adacayi,
       surface: Renk.yuzey);
