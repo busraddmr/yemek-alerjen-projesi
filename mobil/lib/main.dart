@@ -1,7 +1,14 @@
-import 'dart:io';
+// Uygulama girişi + ana ekranın durumu (fotoğraf seç → sunucuya gönder → göster).
+// Görsel parçalar bilesenler.dart'ta, renkler ve metin yardımcıları tema.dart'ta.
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:image_picker/image_picker.dart';
 import 'api.dart';
+import 'bilesenler.dart';
+import 'tema.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,12 +22,16 @@ class YemekApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Yemek & Alerjen',
-      theme: ThemeData(
-          colorSchemeSeed: Colors.teal, useMaterial3: true),
+      debugShowCheckedModeBanner: false,
+      theme: uygulamaTemasi(),
       home: const AnaEkran(),
     );
   }
 }
+
+const _varsayilanUyari =
+    'Bu bilgiler reçeteden türetilmiştir; kesin içerik için yemekhane '
+    'personeline danışınız.';
 
 class AnaEkran extends StatefulWidget {
   const AnaEkran({super.key});
@@ -29,25 +40,85 @@ class AnaEkran extends StatefulWidget {
 }
 
 class _AnaEkranState extends State<AnaEkran> {
-  File? _foto;
+  Uint8List? _foto; // dosya yolu değil bayt: web'de de çalışsın
+  double _oran = 4 / 3; // fotoğrafın en/boy oranı — kutuları doğru yere koymak için
   List<Tespit>? _sonuclar;
   bool _yukleniyor = false;
   String? _hata;
+  bool? _sunucuOk; // null = kontrol ediliyor
+  final _kaydirma = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _sunucuKontrol();
+    // Tarayıcıda ?ornek=1 ile açılırsa örnek tepsiyi otomatik analiz et
+    // (PC'den tasarım önizlemesi ve ekran görüntüsü için).
+    if (kIsWeb && Uri.base.queryParameters['ornek'] == '1') {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _ornekDene());
+    }
+  }
+
+  @override
+  void dispose() {
+    _kaydirma.dispose();
+    super.dispose();
+  }
+
+  Future<void> _sunucuKontrol() async {
+    setState(() => _sunucuOk = null);
+    final ok = await sunucuyuDene();
+    if (mounted) setState(() => _sunucuOk = ok);
+  }
 
   Future<void> _secVeAnaliz(ImageSource kaynak) async {
-    final secilen = await ImagePicker().pickImage(source: kaynak, imageQuality: 90);
+    final secilen =
+        await ImagePicker().pickImage(source: kaynak, imageQuality: 90);
     if (secilen == null) return;
+    await _analiz(await secilen.readAsBytes(), secilen.name);
+  }
+
+  /// Uygulamayla gelen örnek fotoğrafı GERÇEK sunucuya gönderir (sahte sonuç
+  /// yok). Sunumda kamera/ışık sorun çıkarırsa yedek olarak kullanılır.
+  Future<void> _ornekDene() async {
+    final veri = await rootBundle.load('assets/ornek_tepsi.jpg');
+    await _analiz(veri.buffer.asUint8List(), 'ornek_tepsi.jpg');
+  }
+
+  Future<void> _analiz(Uint8List baytlar, String ad) async {
+    var oran = 4 / 3;
+    try {
+      final codec = await ui.instantiateImageCodec(baytlar);
+      final kare = await codec.getNextFrame();
+      oran = kare.image.width / kare.image.height;
+    } catch (_) {/* oran bulunamazsa varsayılan kalır */}
+
     setState(() {
-      _foto = File(secilen.path);
+      _foto = baytlar;
+      _oran = oran;
       _sonuclar = null;
       _hata = null;
       _yukleniyor = true;
     });
     try {
-      final sonuc = await analizEt(_foto!);
-      setState(() => _sonuclar = sonuc);
+      final sonuc = await analizEt(baytlar, dosyaAdi: ad);
+      setState(() {
+        _sonuclar = sonuc;
+        _sunucuOk = true;
+      });
+      // Yalnız web önizlemesi: ?alt=1 ise sayfanın altını göster.
+      if (kIsWeb && Uri.base.queryParameters['alt'] == '1') {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_kaydirma.hasClients) {
+            _kaydirma.jumpTo(_kaydirma.position.maxScrollExtent);
+          }
+        });
+      }
     } catch (e) {
-      setState(() => _hata = 'Sunucuya ulaşılamadı: $e');
+      setState(() {
+        _hata = '$e';
+        _sunucuOk = false;
+      });
     } finally {
       setState(() => _yukleniyor = false);
     }
@@ -60,246 +131,140 @@ class _AnaEkranState extends State<AnaEkran> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: const Text('Sunucu adresi'),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(
               controller: kontrol,
               keyboardType: TextInputType.url,
-              decoration: const InputDecoration(
-                  hintText: 'http://192.168.43.10:8000',
-                  helperText: 'Laptopun IP\'si (ipconfig → IPv4)'),
+              decoration: InputDecoration(
+                hintText: 'http://192.168.1.110:8000',
+                helperText: 'Laptopun IP\'si (ipconfig → IPv4)',
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14)),
+              ),
             ),
             if (durum != null)
               Padding(
-                padding: const EdgeInsets.only(top: 10),
+                padding: const EdgeInsets.only(top: 12),
                 child: Text(durum!),
               ),
           ]),
           actions: [
             TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Kapat')),
+            FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
               onPressed: () async {
                 await sunucuUrlKaydet(kontrol.text);
                 setD(() => durum = 'Deneniyor...');
                 final ok = await sunucuyuDene();
-                setD(() => durum =
-                    ok ? '✅ Sunucuya bağlandı' : '❌ Ulaşılamadı (IP / wifi / sunucu açık mı?)');
+                setD(() => durum = ok
+                    ? '✅ Sunucuya bağlandı'
+                    : '❌ Ulaşılamadı (IP / Wi-Fi / sunucu açık mı?)');
               },
               child: const Text('Kaydet ve dene'),
             ),
-            TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Kapat')),
           ],
         ),
       ),
     );
+    _sunucuKontrol();
   }
 
   @override
   Widget build(BuildContext context) {
+    final sonuclar = _sonuclar;
+    final uyari = sonuclar
+            ?.where((t) => alerjenBilinir(t) && t.uyari.isNotEmpty)
+            .map((t) => t.uyari)
+            .firstOrNull ??
+        _varsayilanUyari;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Yemek Tanıma ve Alerjen'),
-        actions: [
-          IconButton(
-              tooltip: 'Sunucu ayarı',
-              onPressed: _ayarlar,
-              icon: const Icon(Icons.settings)),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _yukleniyor
-                      ? null
-                      : () => _secVeAnaliz(ImageSource.camera),
-                  icon: const Icon(Icons.camera_alt),
-                  label: const Text('Kamera'),
-                ),
+      body: Column(children: [
+        UstBaslik(
+            sunucuOk: _sunucuOk, onAyar: _ayarlar, onYenile: _sunucuKontrol),
+        Expanded(
+          child: Center(
+            child: ConstrainedBox(
+              // Geniş ekranda (PC/tablet) telefon genişliğinde kalsın
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: ListView(
+                controller: _kaydirma,
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
+                children: [
+                  Row(children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: _yukleniyor
+                            ? null
+                            : () => _secVeAnaliz(ImageSource.camera),
+                        icon: const Icon(Icons.photo_camera),
+                        label: const Text('Fotoğraf çek'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _yukleniyor
+                            ? null
+                            : () => _secVeAnaliz(ImageSource.gallery),
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: const Text('Galeriden'),
+                      ),
+                    ),
+                  ]),
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: _yukleniyor ? null : _ornekDene,
+                      icon: const Icon(Icons.auto_awesome, size: 18),
+                      label: const Text('Örnek tepsiyle dene'),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  if (_foto == null) const BosEkran(),
+                  if (_foto != null)
+                    FotoKutulari(
+                      foto: _foto!,
+                      oran: _oran,
+                      tespitler: sonuclar ?? const [],
+                      yukleniyor: _yukleniyor,
+                    ),
+                  if (_hata != null) ...[
+                    const SizedBox(height: 14),
+                    HataKarti(mesaj: _hata!, onAyar: _ayarlar),
+                  ],
+                  if (sonuclar != null) ...[
+                    const SizedBox(height: 14),
+                    if (sonuclar.isEmpty)
+                      const Card(
+                        child: Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Text(
+                              'Fotoğrafta yemek bulunamadı. Tepsiyi yukarıdan, '
+                              'tek başına ve iyi ışıkta çekmeyi deneyin.'),
+                        ),
+                      )
+                    else ...[
+                      TepsiOzeti(sonuclar),
+                      const SizedBox(height: 18),
+                      BolumBasligi('Tabaklar', sayi: sonuclar.length),
+                      for (var i = 0; i < sonuclar.length; i++) ...[
+                        TespitKarti(no: i + 1, t: sonuclar[i]),
+                        const SizedBox(height: 12),
+                      ],
+                      UyariNotu(uyari),
+                    ],
+                  ],
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _yukleniyor
-                      ? null
-                      : () => _secVeAnaliz(ImageSource.gallery),
-                  icon: const Icon(Icons.photo_library),
-                  label: const Text('Galeri'),
-                ),
-              ),
-            ]),
-            const SizedBox(height: 16),
-            if (_foto != null)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.file(_foto!, height: 220, fit: BoxFit.cover),
-              ),
-            if (_yukleniyor)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            if (_hata != null)
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(_hata!, style: const TextStyle(color: Colors.red)),
-              ),
-            if (_sonuclar != null) ...[
-              const SizedBox(height: 16),
-              Text('Analiz Sonuçları',
-                  style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 8),
-              ..._sonuclar!.map((t) => TespitKarti(t)),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Tek bir tespiti, durumuna göre renklendirerek gösterir (md.7 + md.9/10).
-class TespitKarti extends StatelessWidget {
-  final Tespit t;
-  const TespitKarti(this.t, {super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final (renk, baslik) = switch (t.durum) {
-      'tanindi' => (Colors.teal, t.yemek ?? '—'),
-      'kararsiz' => (
-          Colors.orange,
-          '${t.yemek} veya ${t.alternatifler.isNotEmpty ? t.alternatifler.first.yemek : "?"} olabilir'
-        ),
-      'kategori_belirsiz' => (
-          Colors.blueGrey,
-          '${t.kategori ?? "Yemek"} — tanınamadı'
-        ),
-      _ => (Colors.grey, 'Tanınamadı'),
-    };
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              Icon(Icons.restaurant, color: renk, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(baslik,
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 16, color: renk)),
-              ),
-              if (t.durum == 'tanindi' || t.durum == 'kararsiz')
-                Text('%${(t.guven * 100).round()}',
-                    style: const TextStyle(color: Colors.black54)),
-            ]),
-
-            if (t.icerik.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text('İçindekiler: ${t.icerik.join(", ")}',
-                  style: const TextStyle(color: Colors.black87)),
-            ],
-
-            // Alerjen uyarıları (yalnızca tanindi/kararsiz dolu gelir)
-            if (t.alerjenler.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              _AlerjenSatiri('Alerjen uyarısı', t.alerjenler),
-            ],
-            for (final alt in t.alternatifler)
-              if (alt.alerjenler.isNotEmpty)
-                _AlerjenSatiri('${alt.yemek} alerjenleri', alt.alerjenler),
-
-            // Olası alerjenler — hazırlama şekline bağlı, kesin değil
-            if (t.olasiAlerjenler.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Row(children: const [
-                Icon(Icons.help_outline, color: Colors.orange, size: 18),
-                SizedBox(width: 4),
-                Text('Olası alerjenler (hazırlamaya göre)',
-                    style: TextStyle(
-                        fontWeight: FontWeight.w600, color: Colors.orange)),
-              ]),
-              for (final o in t.olasiAlerjenler)
-                Padding(
-                  padding: const EdgeInsets.only(left: 22, top: 2),
-                  child: Text('• ${o.ad} — ${o.kosul}',
-                      style:
-                          const TextStyle(fontSize: 12, color: Colors.black87)),
-                ),
-            ],
-
-            // Bilgilendirme — TGK 14 dışı duyarlılıklar (baklagil, sığır eti...)
-            if (t.bilgiNotlari.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Row(children: const [
-                Icon(Icons.info_outline, color: Colors.blue, size: 18),
-                SizedBox(width: 4),
-                Text('Bilgilendirme (yasal 14 alerjen dışı)',
-                    style: TextStyle(
-                        fontWeight: FontWeight.w600, color: Colors.blue)),
-              ]),
-              for (final b in t.bilgiNotlari)
-                Padding(
-                  padding: const EdgeInsets.only(left: 22, top: 2),
-                  child: Text('• ${b.ad}: ${b.aciklama}',
-                      style:
-                          const TextStyle(fontSize: 11, color: Colors.black54)),
-                ),
-            ],
-
-            const SizedBox(height: 10),
-            Text(t.uyari,
-                style: const TextStyle(
-                    fontSize: 12,
-                    fontStyle: FontStyle.italic,
-                    color: Colors.black54)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AlerjenSatiri extends StatelessWidget {
-  final String baslik;
-  final List<Alerjen> alerjenler;
-  const _AlerjenSatiri(this.baslik, this.alerjenler);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            const Icon(Icons.warning_amber, color: Colors.red, size: 18),
-            const SizedBox(width: 4),
-            Text(baslik,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w600, color: Colors.red)),
-          ]),
-          Wrap(
-            spacing: 6,
-            children: alerjenler
-                .map((a) => Chip(
-                      label: Text(a.etiket, style: const TextStyle(fontSize: 12)),
-                      backgroundColor: Colors.red.shade50,
-                      visualDensity: VisualDensity.compact,
-                    ))
-                .toList(),
+            ),
           ),
-        ],
-      ),
+        ),
+      ]),
     );
   }
 }

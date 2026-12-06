@@ -1,16 +1,20 @@
 // Sunucu iletişimi + veri modelleri (API_SOZLESMESI.md ile birebir).
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 // ---------------------------------------------------------------------------
 // SUNUCU ADRESİ — laptopun yerel IP'si. Uygulamadaki ⚙ (ayarlar) butonundan
 // değiştirilir ve telefonda kalıcı saklanır; yeniden derlemek gerekmez.
-// Varsayılan: Android emülatöründe laptop = 10.0.2.2
-// Demo günü (hotspot): örn. http://192.168.43.10:8000 (ipconfig ile bak)
+// IP seçenekleri (ipconfig ile teyit et, değişebilir):
+//   Aynı Wi-Fi ağındayken      -> laptop = 192.168.1.110   (şu anki varsayılan)
+//   LAPTOP hotspot açarsa      -> laptop = 192.168.137.1
+//   TELEFON hotspot açarsa     -> laptop = 192.168.43.x    (ipconfig'e bak)
+//   Android emülatörü          -> laptop = 10.0.2.2
+// Yanlışsa uygulamayı silme: ⚙ ayarlar ekranından değiştir, telefonda saklanır.
 // ---------------------------------------------------------------------------
-const String varsayilanSunucuUrl = 'http://10.0.2.2:8000';
+const String varsayilanSunucuUrl = 'http://192.168.1.110:8000';
 String sunucuUrl = varsayilanSunucuUrl;
 const String _anahtar = 'sunucu_url';
 
@@ -84,6 +88,18 @@ class Alternatif {
       );
 }
 
+/// Tespit kutusu — sunucudan normalize (0-1) gelir: merkez x,y + genişlik,yükseklik.
+/// (API'de yükseklik alanının adı 'y2'; bkz. sunucu/main.py tespiti_isle.)
+class Kutu {
+  final double x, y, g, h;
+  const Kutu(this.x, this.y, this.g, this.h);
+  static Kutu? json(dynamic j) {
+    if (j is! Map) return null;
+    double d(dynamic v) => (v as num? ?? 0).toDouble();
+    return Kutu(d(j['x']), d(j['y']), d(j['g']), d(j['y2']));
+  }
+}
+
 class Tespit {
   final String durum; // tanindi | kararsiz | kategori_belirsiz | taninamadi
   final String? kategori;
@@ -95,6 +111,7 @@ class Tespit {
   final List<BilgiNotu> bilgiNotlari;
   final List<Alternatif> alternatifler;
   final String uyari;
+  final Kutu? kutu;
 
   Tespit({
     required this.durum,
@@ -107,6 +124,7 @@ class Tespit {
     required this.bilgiNotlari,
     required this.alternatifler,
     required this.uyari,
+    this.kutu,
   });
 
   factory Tespit.json(Map<String, dynamic> j) => Tespit(
@@ -128,13 +146,18 @@ class Tespit {
             .map((a) => Alternatif.json(a))
             .toList(),
         uyari: j['uyari'] ?? '',
+        kutu: Kutu.json(j['kutu']),
       );
 }
 
 /// Fotoğrafı sunucuya gönderir, tespit listesini döndürür.
-Future<List<Tespit>> analizEt(File foto) async {
+///
+/// Dosya YOLU yerine BAYT alır: `dart:io`/`File` yalnızca mobil ve masaüstünde
+/// vardır, web'de yoktur. Baytla çalışınca aynı kod Android'de de tarayıcıda da
+/// çalışır — arayüzü PC'de Chrome'da açıp geliştirebilmek için gerekli.
+Future<List<Tespit>> analizEt(Uint8List baytlar, {String dosyaAdi = 'tepsi.jpg'}) async {
   final istek = http.MultipartRequest('POST', Uri.parse('$sunucuUrl/analiz'));
-  istek.files.add(await http.MultipartFile.fromPath('dosya', foto.path));
+  istek.files.add(http.MultipartFile.fromBytes('dosya', baytlar, filename: dosyaAdi));
 
   final yanit = await istek.send().timeout(const Duration(seconds: 30));
   final govde = await yanit.stream.bytesToString();

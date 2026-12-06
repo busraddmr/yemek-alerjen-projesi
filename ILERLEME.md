@@ -82,6 +82,282 @@ Her adım (olumlu ✅ / olumsuz ⚠️/❌) buraya kaydedilir. En yeni en üstte
 
 ---
 
+## 2026-12-06 — gece (MOBİL ARAYÜZ YENİDEN TASARLANDI + proje denetimi)
+
+- ✅ **Mobil arayüz baştan tasarlandı** (Büşra: "yemeğin üstünde adı yazsın,
+      altta alerjen uyarıları versin, düzenli ve estetik olsun"):
+      - **Fotoğraf üstünde** her yemeğin kutusu + numaralı, duruma göre renkli
+        ad etiketi (yeşil tanındı / turuncu emin değil / gri tanınamadı).
+        Sunucu `kutu` koordinatlarını zaten gönderiyordu, uygulama okumuyordu.
+      - **Tepsi özeti:** tepsideki tüm kesin alerjenler tek kartta, simgeli,
+        hangi tabaktan geldiği numarayla ("🥛 Süt ①②").
+      - **Tabak kartları:** aynı numaralar; önce alerjenler (kaynağıyla:
+        "Süt · tereyağı"), sonra olası, en altta açılır içindekiler/bilgilendirme.
+      - Gradyanlı başlık + **sunucu durum noktası** (yeşil/kırmızı, dokununca
+        tekrar dener), boş ekranda 3 adımlı anlatım, yükleniyor katmanı,
+        hata kartı, uyarı metni tek sefer en altta.
+      - **"Örnek tepsiyle dene"** butonu: gömülü örnek fotoğrafı GERÇEK sunucuya
+        gönderir. Demo yedeği + PC'de tasarım kontrolü için.
+      - Kod üç dosyaya bölündü: `tema.dart` (renkler), `bilesenler.dart`
+        (parçalar), `main.dart` (ekran mantığı).
+- ✅ **Tasarım headless Chrome ekran görüntüsüyle doğrulandı.** İlk turda iki
+      kusur bulunup düzeltildi: dar kutuda (puding) ad etiketi tamamen
+      kayboluyordu → etiket kutu genişliğinden bağımsız yapıldı; "Süt · süt"
+      tekrarı → malzeme adı alerjen adıyla aynıysa gizleniyor.
+      Görüntüler: `rapor/gorseller/uygulama_1/2/3_*.png`.
+- ✅ **Flutter testleri 3 → 8.** Yeni: kutu okuma, başlıklar ve iki proje kuralı
+      arayüz testiyle kilitlendi — tanınmayan yemekte alerjen gösterilmez;
+      "alerjen içermez" hiçbir yerde yazmaz. `flutter analyze` temiz.
+- ✅ Release APK yeniden derlendi (49 MB) → `Desktop\YemekAlerjen.apk`.
+
+- 🔎 **Proje denetimi** — bulunan ve düzeltilenler:
+      - 🔴 **Rapor §5.1** "servis_id bazlı %70/%10/%20 ayrım" diyordu; gerçekte
+        EVREN rastgele tabakalı %70/%20/%10 yaptı. Uygulanan yazıldı + k≈1
+        sızıntı gerekçesi.
+      - 🔴 **Rapor §5.3** "eşikler doğrulama kümesinde tarandı" diyordu —
+        **taranmadı.** Varsayılan değerler olduğu ve `kararsiz`ın gerçek
+        modelde oluşmadığı açıkça yazıldı.
+      - Rapor §5.5 (mobil) ve §7 (güçlü/zayıf yönler) gerçek duruma göre
+        yeniden yazıldı; §8'e 18 reçete kaynağı `yemekler.json`'dan aktarıldı.
+      - README'de `siniflar.txt # (EVREN sırası)` yazıyordu — **tam tersi**;
+        düzeltildi. Yeni dosyalar yapıya eklendi.
+      - `mobil/README.md` hâlâ "flutter create yapılmadı" diyordu, baştan yazıldı.
+      - GENEL_OZET'te "YOLO11" ve test sayıları güncellendi.
+      - Kontrol edildi, sorun yok: 9 sınıfın 9'unun reçetesi var, hepsi
+        doğrulanmış ve ikişer kaynaklı; `alerjen_hesapla.py` eksik bildirmiyor.
+- ✅ **`YARIN_DEVAM.md` yazıldı** — devralan kişi için durum, 3 komutla
+      çalıştırma, öncelikli yapılacaklar (P0 teslim / P1 demo / P2 iyileştirme),
+      tuzaklar ve rapora lazım sayılar.
+
+- ⚠️ **Açık kalanlar** (ayrıntı `YARIN_DEVAM.md`):
+      teslim tarihi (7/8 Aralık) teyidi · rapor §3 literatür özetleri ve §4 veri
+      sayıları · eşik taraması (veri gerekli) · APK'nın gerçek telefonda
+      denenmesi · `kararsiz` top-2 · bezelye demo riski.
+
+---
+
+## 2026-12-06 — akşam (GERÇEK TEPSİ FOTOĞRAFIYLA UÇTAN UCA DOĞRULAMA ✅)
+
+- ✅ **Sistem ilk kez gerçek yemekhane fotoğrafında çalıştı.** Büşra'nın çektiği
+      tepsi (`test_veri/gercek/tepsi_01.png`) → `MODEL.tahmin` → eşik mantığı →
+      alerjen türetme zinciri sorunsuz aktı. **3 tabağın 3'ü de bulundu:**
+
+      | Tespit | Güven | Durum | Alerjen çıktısı |
+      |---|---|---|---|
+      | `tatli_puding` | 0,930 | tanindi | Süt, Glüten, Yumurta (KESİN) |
+      | `yardimci_yemek_makarna` | 0,894 | tanindi | Glüten, Süt (KESİN) |
+      | `ana_yemek_diger` | 0,884 | kategori_belirsiz | — (yemek adı söylenmedi) |
+
+      Üçüncüsü **tasarlandığı gibi** davrandı: tabaktaki köfte+patates 3 bilinen
+      ana yemekten (fasulye/döner/bezelye) hiçbiri değil; model "ana yemek ama
+      hangisi bilinmiyor" dedi, sistem yemek adı uydurmadı ve alerjen
+      türetmedi — md.9 kuralının gerçek veride ilk doğrulaması.
+      Masadaki su şişesi/çatal/tepsi yüzeyi yanlış tespit üretmedi.
+- ✅ Görsel çıktı: `rapor/gorseller/tepsi_01_tespit.png` (yeşil=tanindi,
+      turuncu=kategori_belirsiz). Rapor §6 ve sunum Slayt 10 için hazır.
+
+- 🔴 **Sınıf sırası hatası gerçek veriyle kanıtlandı.** Bu fotoğrafta çıkan 3 id,
+      eski (hatalı) `siniflar.txt` sırasıyla okunsaydı:
+
+      | id | Modelin dediği | `siniflar.txt` ne derdi | Sonuç |
+      |---|---|---|---|
+      | 8 | tatli_puding | ana_yemek_bezelye | Pudinge "bezelye" |
+      | 12 | yardimci_yemek_makarna | yan_urun_diger | **Makarnanın glüteni kaybolurdu** |
+      | 1 | ana_yemek_diger | tatli_kadayif | Köfteye "Kadayıf" + yanlış alerjen |
+
+      Yani 3 tespitin 3'ü de yanlış olurdu ve bir tanesinde çölyak hastası için
+      hayati olan **glüten uyarısı hiç gösterilmezdi**. Düzeltme teorik değil,
+      ölçülmüş bir hatayı kapatıyor. Raporda §6'da bu tablo kullanılacak.
+
+- ✅ **`02_sizinti_kontrol.py` yazıldı** (küme sızıntısı denetimi, aşağıdaki
+      md.9 riski için). EVREN'den indirilen veri setini alıp dhash ile aynı
+      tepsinin fotoğraflarını gruplar ve bir servisin train/val/test'e birden
+      düşüp düşmediğini sayar. Yerel veride duman testi geçti.
+      Kullanım: `python 02_sizinti_kontrol.py <evren_veri_klasoru>`
+      Veri elde yoksa indirmeden hesap yapan mod: `--tepsi-basina <k>`.
+
+- ✅ **MOBİL DEMO HAZIR.** Sunucu `0.0.0.0:8000`'de ayakta, LAN üzerinden
+      doğrulandı: `/saglik` → `gercek_model: true`, `/analiz` → **1,6 saniyede**
+      doğru sonuç. Güvenlik duvarında python.exe için Public profilde Inbound
+      Allow kuralı mevcut (ek kural gerekmedi). AndroidManifest'te
+      `usesCleartextTraffic`, INTERNET ve CAMERA izinleri zaten vardı.
+      `api.dart` varsayılan adresi emülatör IP'sinden (10.0.2.2) laptopun
+      gerçek LAN IP'sine (192.168.1.110) çekildi; uygulamadaki ⚙ ayar ekranı
+      sayesinde IP telefondan değiştirilebiliyor, APK yeniden derlemek gerekmiyor.
+      **`MOBIL_DEMO.md` yazıldı:** kurulum, IP tablosu (aynı Wi-Fi / laptop
+      hotspot / telefon hotspot / emülatör), APK kurulumu, sorun giderme,
+      demo kontrol listesi. Release APK derleniyor.
+
+- ✅ **EŞİK TARAMASI ZİNCİRİ TAMAMLANDI (md.11) — tek eksik veri.**
+      `esik_tarama.py` vardı ama girdi CSV'sini üreten halka yoktu.
+      **`03_dogrulama_tahmin.py` yazıldı:** best.pt'yi doğrulama kümesinde
+      çalıştırıp `dosya,gercek_sinif,tahmin_sinif,guven` CSV'sini üretiyor.
+      Zincir uçtan uca denendi, çalışıyor:
+          python 03_dogrulama_tahmin.py <veri_klasoru> --kume val
+          python esik_tarama.py --girdi dogrulama_tahmin.csv
+      Sınıf adları ağırlıktan okunuyor (sıra tuzağı); etiket dosyaları farklı
+      sırayla dışa aktarıldıysa `--siniflar` ile harici liste verilebiliyor.
+      **Eksik olan tek şey doğrulama kümesinin görüntü+etiket dosyaları.**
+      Gelmeden eşikler gerekçelendirilemez; şu anki τ1=0,60 τ2=0,30 δ=0,15
+      varsayılan değerler ve raporda sınırlılık olarak yazıldı (§6.3).
+
+- ✅ **SINIF BAZLI METRİKLER (TAM MATRİS) — MODEL SAĞLIKLI.**
+      ⚠️ Düzeltme: önce gelen ekran görüntüsü ÜSTTEN KIRPIKTI, `ana_yemek_bezelye`
+      ve `ana_yemek_diger` satırları görünmüyordu. O kırpık görüntüden
+      "bezelye Recall %0", "342 foto var ama 4 ulaşmış", "etiketleme boru hattı
+      bozuk" sonuçları çıkarılmıştı — **hepsi yanlıştı, geçersiz.**
+
+      Tam matristen gerçek tablo (3.852 etiketli nesne, rapor §6.2c):
+      | Sınıf | Örnek | Duyarlılık | Kesinlik |
+      |---|---|---|---|
+      | ana_yemek_bezelye | 199 | %94,5 | %94,5 |
+      | ana_yemek_diger | 453 | %98,7 | %95,9 |
+      | ana_yemek_et_doner | 87 | %98,9 | %97,7 |
+      | ana_yemek_fasulye | 101 | %97,0 | %96,1 |
+      | corba_diger | 443 | %98,6 | %98,0 |
+      | tatli_baklava | 190 | %98,4 | %94,9 |
+      | tatli_diger | 247 | %94,3 | %94,3 |
+      | tatli_kadayif | 172 | %98,3 | %98,8 |
+      | tatli_puding | 96 | %97,9 | %96,9 |
+      | yan_urun_diger | 1.220 | %96,8 | %95,2 |
+      | yardimci_yemek_bulgur | 174 | %97,1 | %96,0 |
+      | yardimci_yemek_diger | 2 | %0 | %0 |
+      | yardimci_yemek_makarna | 235 | %98,7 | %97,9 |
+      | yardimci_yemek_pilav | 233 | %99,1 | %97,9 |
+
+      **14 sınıfın 13'ü %94,3-%99,1.** Hedefler (üst ≥%85, alt ≥%75) fazlasıyla
+      aşıldı. Korkulan karışmalar (pilav↔bulgur, kadayıf↔baklava,
+      bezelye↔fasulye) YOK. Hataların çoğu sınıflar arası değil arka planla
+      (111 yanlış pozitif, 60 kaçırma). Tek gerçek eksik:
+      `yardimci_yemek_diger` (2 örnek) — Büşra "takma, 10 foto falan vardı"
+      dedi, haklı, metrik anlamsız.
+
+      **Ders (kendime):** kırpılmış ekran görüntüsünden metrik okuma. Eksik
+      satır = uydurulmuş teşhis. Tam görüntü istenmeli.
+
+- ⚠️ **BEZELYE SAHA TESTİ — doğrulama iyi ama 2 yeni fotoda başarısız.**
+      Bezelye doğrulamada %94,5 Duyarlılık (yukarıdaki tablo). Buna rağmen
+      eğitim/doğrulama dışında yeni çekilen iki bezelye fotoğrafında da
+      doğru sonuç çıkmadı:
+
+      **Tepsi 2 (dikey) — güvenli DEĞİL:** bezelyeye **%93,1 ile "Taze Fasulye
+      (Zeytinyağlı)"** dedi. τ1=0,60'ın çok üstünde olduğu için belirsizlik
+      mekanizmaları devreye girmedi. Somut zarar:
+      | | Bezelye (Etli) | Taze Fasulye (Zeytinyağlı) |
+      |---|---|---|
+      | et | **dana eti var** | yok |
+      | bilgi notu | Baklagil + **Sığır eti duyarlılığı** | Baklagil |
+      Yani **sığır eti uyarısı gösterilmedi.** Çorbayı da `yan_urun` %59 sandı.
+
+      **Tepsi 3 (yatay) — güvenli:** `ana_yemek_bezelye` %26,6 → τ2=0,30 altı →
+      **"tanınamadı"**. Hiçbir şey uydurmadı. Çorbayı %97 buldu.
+
+      **Sebep araştırması:**
+      - conf=0,02'ye indirildi → tepsi 2'de bezelye hiçbir aday kutuda yok,
+        yani top-2 / `kararsiz` mantığı da kurtarmazdı.
+      - 90°/180°/270° döndürüldü → bezelye hiçbir yönelimde çıkmadı; fasulye
+        tahmini %93,1'den %48,9-%80,7'ye düştü. **Yön sorunu değil.**
+      - Kalan açıklama: bu servis görsel olarak fasulyeye çok yakın (ikisi de
+        kırmızı salçalı sosta patates+havuç küplü baklagil yemeği).
+
+      **DERS (rapor §6.2e):** eşik mekanizması sadece model DÜŞÜK güven
+      ürettiğinde koruyor; model yanılıp YÜKSEK güven ürettiğinde koruma yok.
+      **Ama 2 fotoğraf genelleme için yetersiz** — daha fazla yeni fotoğrafla
+      denenmeli. Doğrulama metrikleri sağlam, bu bir dağılım-dışı gözlem.
+
+      **Demo notu:** tepsi 3'te komşu tepsideki yemekleri de tespit etti.
+      Sistem "hangi tepsi" ayrımı yapmıyor — demoda tepsiyi tek başına çek.
+
+      Görseller: `rapor/gorseller/tepsi_02_bezelye_tespit.png`, `tepsi_03_*`.
+
+- ✅ **Eğitim parametreleri teyit edildi (EVREN Model Kartı):** yolov8m,
+      4× H200, 100 epoch, batch -1 (otomatik), 640 px, **0,7 GPU-saat**.
+      Metrikler: mAP@50 0,9204 | mAP@50-95 0,6861 | Kesinlik 0,9732 |
+      Duyarlılık 0,9073 | **F1 0,9045** | En iyi epoch 100.
+      (F1 0,9045 → %90,5; rozetteki %93,9'un türetilmiş olduğu kesinleşti.)
+
+- ⚠️→✅ **F1 rakamı düzeltildi: %93,9 değil %90,5.** EVREN'in üst rozetindeki
+      F1 %93,9, ekrandaki P ve R'den hesaplanan harmonik ortalama
+      (2·0,973·0,907/(0,973+0,907)); Metrikler sayfasındaki F1 kartı ise
+      **%90,5** — platformun kendi ölçtüğü değer. Tüm dokümanlarda %90,5'e
+      çevrildi. Hoca "bu F1 nereden geliyor" diye sorarsa türetilmiş rozet
+      rakamını savunamayız; ölçülen değeri yazıyoruz.
+      Eğitim 100 epoch, en iyi epoch da 100 — yani eğri hâlâ hafif yükseliyordu,
+      daha uzun eğitim denenebilirdi (ama 300 epoch denemesi daha kötü çıkmıştı;
+      fark artırma agresifliğinden). Bu da rapor §6.1'de yorumlanabilir.
+
+- ✅ **md.9 SIZINTI RİSKİ KAPANDI — veri seti indirmeye gerek kalmadı.**
+      Risk tamamen tepsi başına foto sayısına (k) bağlı: k fotoğraflı bir
+      tepsinin kümelere yayılma olasılığı 1 − Σpᵢᵏ. k=1 → %0, k=2 → %46,
+      k=3 → %65, k=5 → %83.
+      **Büşra: "tüm fotoğraflarımız farklı, aynı tepsi çok nadir denk gelir"**
+      → k ≈ 1 → sızıntı yok. Rastgele tabakalı ayrım bu veride servis düzeyinde
+      bağımsızlığı da koruyor, metrikler olduğu gibi raporlanabilir.
+      Rapor §6.2'ye olasılık tablosu + gerekçe cümlesi işlendi.
+      (5 GB veri seti indirilmedi; gerekirse script kesin sayım da yapabilir.)
+
+- ⚠️ **Yerine geçen yeni kontrol: sınıf bazında küme büyüklüğü.** Sızıntı ayrı,
+      dağılım ayrı. Tabakalı ayırma oranları korur ama az örnekli bir sınıfın
+      test tarafında 5-10 görüntüsü kalırsa o sınıfın P/R değeri anlamsızdır.
+      EVREN → *Metrikleri Gör* → sınıf bazında örnek sayıları alınacak;
+      <20 olanlar raporda sınırlılık yazılacak. İndirme gerektirmiyor.
+
+---
+
+## 2026-12-06 (EĞİTİLMİŞ MODEL GELDİ + kritik sınıf sırası hatası düzeltildi)
+
+- ✅ `best.pt` EVREN'den indirildi ve repoya eklendi (45 MB, `.gitignore`'dan
+      çıkarıldı — GitHub 100 MB sınırının altında).
+      **YOLOv8m, mAP@50 %92,0 | mAP@50-95 %68,6 | P %97,3 | R %90,7 | F1 %90,5.**
+- ✅ EVREN'de 3 deneme yapılmış; ablasyon tablosu rapora işlendi (§6.1):
+      | Mimari | Görsel | Epoch | Artırma | mAP@50 |
+      | YOLOv8m | 4.804 | 300 | Agresif | %88,8 |
+      | **YOLOv8m** | **4.804** | **100** | **Orta** | **%92,0** ← seçildi |
+      | YOLO11m | 2.051 | 300 | Agresif | %87,9 |
+      Bulgular: (a) daha çok epoch + agresif artırma DAHA KÖTÜ sonuç verdi,
+      (b) veri miktarı mimariden baskın çıktı, (c) Precision > Recall —
+      alerjen uygulaması için doğru hata dengesi.
+
+- ❌→✅ **KRİTİK HATA: sınıf sırası uyuşmazlığı.** EVREN sınıfları ALFABETİK
+      sıralıyor, `siniflar.txt`'deki sıra ise kategori bazlıydı. `YoloModel`
+      sınıf adlarını `siniflar.txt`'den okuduğu için her tahmin yanlış yemeğe
+      eşlenecekti:
+        model "0 = ana_yemek_bezelye" der → sistem "0 = tatli_puding" anlar
+      Sonuç: **bezelyeye süt+glüten+yumurta uyarısı, pudinge "alerjen yok".**
+      Alerjen uygulamasında bu doğrudan güvenlik hatası.
+      Düzeltme: `YoloModel` artık sınıf adlarını **ağırlık dosyasından** okuyor
+      (`siniflar_modelden`). Ayrıca `siniflari_dogrula` eklendi — sınıf KÜMESİ
+      `siniflar.txt` ile tutmazsa `ValueError`. Bu hata bilerek yakalanmıyor:
+      yanlış haritayla sessizce sahte modele düşmek, yanlış uyarı üretmek demek.
+- ✅ `tests/test_model_siniflar.py` (5 test) — hata kilitlendi: alfabetik sıra
+      kabul edilir, eksik/fazla sınıf hata fırlatır.
+- ✅ `ultralytics` 8.3 + `opencv-python` kuruldu, `requirements.txt`'te artık
+      yorum değil ZORUNLU. Gerçek model yükleniyor, 14 sınıf doğru sırada.
+- ✅ **24/24 test geçiyor.**
+
+- 🔎 **Doğrulama ekranı (EVREN küme dağılımı sorusu):** %70/%20/%10 ayrımı
+      tabakalı (stratified) yapılıyor — sınıflar ayrı ayrı değil, tüm görseller
+      topluca karıştırılıp her sınıfın örnekleri bu oranla dağıtılıyor.
+      gida_Alerjen v1.0 için: 1.436 / 410 / 205.
+
+- ⚠️ **AÇIK RİSK 1 — md.9 ihlali olabilir.** EVREN ayrımı `servis_id`'ye göre
+      yapmıyor (rastgele tabakalı). Aynı tepsinin farklı fotoğrafları eğitim ve
+      test kümesine birden düşmüş olabilir → metrikler iyimser çıkmış olabilir.
+      Raporda dürüstçe sınırlılık yazılmalı, ya da `01_veri_hazirlik.py
+      --disa-aktar` ile servis_id'li ayrım yapılıp yeniden eğitilmeli.
+- ⚠️ **AÇIK RİSK 2 — uçtan uca GERÇEK fotoğrafla doğrulanmadı.** `test_veri/`
+      içindeki 5 görüntü eski boru hattı testinden kalma **64×64 sentetik**
+      görseller; model bunlarda (beklendiği gibi) hiçbir şey bulmuyor. Gerçek
+      tepsi fotoğrafı gerekiyor. Ağırlığın eğitildiği doğrulandı: 362 tensörün
+      361'i stok COCO `yolov8m.pt`'den farklı.
+- ⚠️ **AÇIK EKSİK 3 — "kararsız" durumu gerçek modelde hiç tetiklenmiyor.**
+      `YoloModel.tahmin` top-2 sınıf skorunu doldurmuyor (`guven_top2=0.0`,
+      `top2_sinif_id=None`), bu yüzden md.10'daki "iki yemek birlikte" davranışı
+      yalnızca sahte modelde çalışıyor. Sunumda bu durum gösterilecekse
+      ultralytics ham çıktısından top-2 çıkarılmalı.
+
+---
+
 ## 2026-12-04 (rapor & sunum hazırlık dosyası)
 
 - ✅ Proje GitHub'dan yeni makineye klonlandı (`Desktop\Yeni klasör`). Bağımlılıklar

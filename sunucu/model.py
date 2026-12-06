@@ -53,6 +53,35 @@ def siniflari_oku():
         return [s.strip() for s in f if s.strip()]
 
 
+def siniflar_modelden(model):
+    """Ağırlık dosyasındaki sınıf haritasını ({0:'ad'}) id sırasına göre listeler."""
+    adlar = model.names
+    if isinstance(adlar, dict):
+        return [adlar[i] for i in sorted(adlar)]
+    return list(adlar)
+
+
+def siniflari_dogrula(model_siniflari):
+    """Modelin sınıf KÜMESİ siniflar.txt ile aynı mı? Değilse hata fırlatır.
+
+    Sıra farkı normaldir (model kendi sırasını kullanır). Ama bir sınıf eksik ya
+    da fazlaysa yanlış yemeğe alerjen türetilir.
+
+    NOT: Çoklu model düzeninde YoloModel bunu ÇAĞIRMAZ; onun yerine uyumsuzluğu
+    `self.uyumsuzluk` alanına yazıp /durum ile dışarı verir (denenen her ağırlık
+    sunucuyu düşürmesin diye). Bu fonksiyon tek bir ağırlığı sert biçimde
+    doğrulamak isteyen betikler ve testler için durur.
+    """
+    beklenen = set(siniflari_oku())
+    gelen = set(model_siniflari)
+    if beklenen != gelen:
+        raise ValueError(
+            "Model sınıfları siniflar.txt ile uyuşmuyor. "
+            f"Modelde olmayan: {sorted(beklenen - gelen)} | "
+            f"Fazladan: {sorted(gelen - beklenen)}"
+        )
+
+
 # ---------------------------------------------------------------------------
 # top-2 türetme (test edilebilir olsun diye modül düzeyinde)
 # ---------------------------------------------------------------------------

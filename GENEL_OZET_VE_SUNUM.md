@@ -31,7 +31,7 @@
 
 ```
 Tepsi fotoğrafı
-  → [1] YOLO11 ile yemek bölgelerini tespit et
+  → [1] YOLOv8m ile yemek bölgelerini tespit et
   → [2] Her bölgeye üst kategori + alt sınıf ata
   → [3] Güven eşiği kontrolü (emin değilse "tanınamadı")
   → [4] Tanınan yemeği reçete veritabanıyla eşleştir
@@ -49,15 +49,15 @@ tanınır, sonra veritabanından alerjen türetilir. "Alerjen içermez" denmez.
 | Konu | Karar | Gerekçe |
 |---|---|---|
 | Görev | Nesne Tespiti (YOLO) | Hem bul hem sınıflandır |
-| Mimari | **YOLO11, boyut `s`** | Olgun, ONNX/TFLite çıkıyor; `n` zayıf, `m+` ezberler |
+| Mimari | **YOLOv8m** | DENEYLE seçildi: YOLO11m denendi, YOLOv8m daha iyi (%92,0 vs %87,9) |
 | Sınıf şeması | 14 düz sınıf, hiyerarşi isim önekinde | YOLO tek sınıf verir, kategori önekten okunur |
 | Mobil | **Flutter + laptopta FastAPI** | Cihaz-üstü TFLite 10 günde riskli; demo hotspot ile internetsiz |
-| Eğitim | EVREN (GPU'lu, var) veya Colab (yedek) | EVREN best.pt indirtiyor mu? → TEYİT EDİLECEK |
+| Eğitim | **EVREN** (4× GPU, 10 dk) | ✅ best.pt indirilebiliyor — soru kapandı |
 
-### Hedef metrikler (hoca md.2)
-- Üst kategori doğruluğu ≥ %85
-- Alt sınıf doğruluğu ≥ %75
-- Ayrıca Precision, Recall, F1
+### Hedef metrikler (hoca md.2) — ULAŞILDI
+- Üst kategori doğruluğu ≥ %85 → mAP@50 **%92,0** ✅
+- Alt sınıf doğruluğu ≥ %75 → ✅ (sınıf bazı EVREN "Metrikleri Gör"den alınacak)
+- Precision **%97,3** | Recall **%90,7** | F1 **%90,5** | mAP@50-95 %68,6
 
 ---
 
@@ -241,21 +241,82 @@ python -m pytest -q                          # 19/19 test
 1. ✅ **Model eğitimi BİTTİ** — EVREN'de 4 model eğitildi ve indirildi:
    `modeller/yolo11m_arttırılmıs.pt`, `yolo11m_ham.pt`,
    `yolov8m_arttırılmıs.pt`, `yolov8m_ham.pt`. Skorlar: `MODEL_SKORLARI.md`.
-2. ⬜ Modelleri mobilden tek tek dene, **en iyisini seç**
+2. ✅ **Sunucuya bağlandı** — gerçek model yükleniyor, 23/23 Python + 8/8
+   Flutter testi geçiyor.
+3. ~~Gerçek tepsi fotoğrafıyla uçtan uca deneme~~ ✅ **ÇALIŞTI** (2026-12-06):
+   3/3 tabak bulundu — puding %93 (süt+glüten+yumurta), makarna %89
+   (glüten+süt), tanınmayan ana yemek doğru şekilde "kategori_belirsiz"
+   (yemek adı uydurulmadı). Görsel: `rapor/gorseller/tepsi_01_tespit.png`
+4. ⬜ Modelleri mobilden tek tek dene, **en iyisini seç**
    (`python model_sec.py <model>` ile aktif modeli değiştir, mobil değişmez)
-3. ⬜ Dört modeli AYNI test kümesinde ölç
+5. ⬜ Dört modeli AYNI test kümesinde ölç
    (`modelleri_karsilastir.py --veri <data.yaml> --kume test`)
-4. ⬜ Eşik taraması (`esik_tarama.py`) + sınıf bazlı metrikler
-5. ⬜ Flutter'ı cihazda çalıştır + hotspot demo provası
-6. ⬜ Esma: raporu yaz (iskelet + içerik hazır)
+6. ⬜ Eşik taraması (`esik_tarama.py`) + sınıf bazlı metrikler
+6b. ⬜ `02_sizinti_kontrol.py`'ı EVREN veri setinde çalıştır (aşağıda soru 2)
+7. ⬜ Flutter'ı cihazda çalıştır + hotspot demo provası
+8. ⬜ Esma: raporu yaz (iskelet + içerik hazır)
 
 ### ❓ AÇIK SORULAR (hocaya/ekibe)
 1. ✅ **EVREN ağırlığı indirtiyor mu?** → EVET, 4 ağırlık indirildi ve
    sunucuda çalıştığı doğrulandı (6 Ara).
-2. Teslim 7 mi 8 Aralık mı?
-3. Sunum 8-9 mu 15-16 mı?
+2. ~~**EVREN küme ayrımı `servis_id`'ye saygı duymuyor** → md.9 ihlali riski~~
+   ✅ **BÜYÜK ÖLÇÜDE KAPANDI (2026-12-06, Büşra):** Ekibin beyanına göre
+   fotoğrafların tamamına yakını farklı tepsilere ait; aynı tepsinin tekrar
+   çekimi çok nadir. Yani tepsi başına foto ≈ 1.
+
+   Bu belirleyici, çünkü sızıntı riski tamamen tepsi başına foto sayısına
+   bağlı (`02_sizinti_kontrol.py --tepsi-basina <k>`):
+
+   | Tepsi başına foto | Kümelere yayılan tepsi oranı |
+   |---|---|
+   | **1** | **%0 — sızıntı yok** |
+   | 2 | %46 |
+   | 3 | %65 |
+   | 5 | %83 |
+
+   k≈1 olduğu için rastgele ayrım bağımsızlığı bozmuyor; metrikler olduğu gibi
+   raporlanabilir. 5 GB veri setini indirmeye gerek kalmadı.
+
+   **Rapora yazılacak (§4 veya §6.2):** "Veri toplama sürecinde her servis
+   yalnızca bir kez fotoğraflanmış, aynı tepsinin tekrar çekimi yapılmamıştır.
+   Bu nedenle görüntü düzeyinde rastgele tabakalı küme ayrımı, servis düzeyinde
+   bağımsızlığı da korumaktadır." Hocaya da bu cümleyle anlatılır — "biz bunu
+   düşündük ve kontrol ettik" demek rapor için değerli.
+
+2a. ⚠️ **BEZELYE: doğrulamada iyi, 2 yeni fotoğrafta başarısız.**
+   (Önceki "bezelye modelde yok / 342 foto ulaşmamış" notları KIRPILMIŞ bir
+   ekran görüntüsünden çıkarılmıştı, **yanlıştı, silindi.** Tam matriste
+   bezelye 199 örnek, Duyarlılık %94,5, Kesinlik %94,5 — sağlıklı.)
+
+   Yine de eğitim/doğrulama dışı iki yeni fotoğrafta sonuç kötü:
+   - Tepsi 2: bezelyeye **%93 ile "Taze Fasulye (Zeytinyağlı)"** dedi.
+     Bezelye ETLİ, fasulye zeytinyağlı → **sığır eti uyarısı gösterilmedi.**
+     Güven yüksek olduğu için τ1/τ2 eşikleri yakalayamadı.
+   - Tepsi 3: %27 ile "tanınamadı" (güvenli davranış).
+   - conf=0,02 ve 4 farklı döndürme denendi, bezelye hiç çıkmadı → yön sorunu
+     değil, top-2 de kurtarmaz. Muhtemel sebep: bu servis görsel olarak
+     fasulyeye çok yakın (ikisi de kırmızı salçalı sosta patates+havuç küplü).
+   - **2 fotoğraf genelleme için yetersiz.** Daha fazla yeni tepsi fotoğrafıyla
+     denenmeli. Detay ve görseller: rapor §6.2e
+   - **Demo kararı:** bezelyeli tepsi riskli; kullanılacaksa önce test edilmeli.
+
+2b. ✅ **SINIF BAZLI METRİKLER SAĞLAM.** Tam matris (3.852 nesne, rapor §6.2c):
+   14 sınıfın 13'ü Duyarlılık %94,3-%99,1, Kesinlik %94,3-%98,8. Hedefler
+   (üst ≥%85, alt ≥%75) fazlasıyla aşıldı. Korkulan karışmalar (pilav↔bulgur,
+   kadayıf↔baklava, bezelye↔fasulye) YOK; hataların çoğu arka planla.
+   Tek eksik: `yardimci_yemek_diger` (2 örnek) — veri yetersizliği, kapandı.
+
+2c. **Sınıf dengesizliği raporda belirtildi.** `yan_urun_diger` tek başına
+   etiketlerin ~%32'si (1.220/3.852). Ama az örnekli sınıflar da (ör. puding
+   96 örnek, %97,9) yüksek başarım gösterdiği için dengesizlik sonuçları
+   ciddi biçimde çarpıtmamış.
+
+3. gidav2/v2'deki 4.804 görsel: ham foto mu, artırma sonrası mı? (veri sayısı
+   rapora buna göre yazılacak)
 4. **Ham ve arttırılmış veri setlerinin sayıları kaç?** (eski "1366 vs 1431"
    geçersiz — veri değişti) — rapor §4 buna bağlı, ÖNCELİKLİ
+5. Teslim 7 mi 8 Aralık mı?
+6. Sunum 8-9 mu 15-16 mı?
 
 ---
 
@@ -317,7 +378,12 @@ arasındaki fark 0,002 — **belirleyici olan veri oldu, mimari değil.**
 Eledik: iki-aşamalı (takvimde riskli), RT-DETR (veri-aç), YOLO26 (çok yeni).
 ⚠️ Dürüst not: YOLO11m koşularında çevrimiçi augmentasyon açık + 300 epoch,
 YOLOv8m koşularında kapalı + 100 epoch → mimari kıyası saf değil; bunu biz
-söylüyoruz."
+söylüyoruz.
+
+> 📌 Eski taslaktaki "300 epoch + agresif artırma DAHA KÖTÜ (%88,8 < %92,0)"
+> sürpriz bulgusu bu dört koşuyla GEÇERSİZLEŞTİ: 300 epoch + augmentasyonlu
+> koşu (`yolo11m_arttırılmıs`) artık en iyi mAP50-95'e sahip. Sunumda eski
+> cümle kullanılmamalı.
 
 ### Slayt 8 — Belirsizlik mantığı
 "τ1/τ2/δ eşikleri. Model emin değilse ZORLA sınıf atamıyoruz → 'tanınamadı,
@@ -334,9 +400,21 @@ personele danış. Her alerjen hangi malzemeden geldiğini gösteriyor:
 'Süt (tereyağı nedeniyle)'." (Canlı alerjen_hesapla.py demosu.)
 
 ### Slayt 10 — Deneysel Sonuçlar
-"Test kümesi metrikleri: üst kategori %__ (hedef ≥85), alt sınıf %__ (hedef ≥75),
-Precision/Recall/F1, karışıklık matrisi (özellikle pilav↔bulgur). Eşik tarama
-eğrisi. Örnek görsel çıktılar (başarılı + başarısız)." [eğitim sonrası doldurulacak]
+"**mAP@50 %92,0 | mAP@50-95 %68,6 | Precision %97,3 | Recall %90,7 | F1 %90,5.**
+Hedef ≥%85'ti, aştık.
+
+| Mimari | Görsel | Epoch | Artırma | mAP@50 |
+|---|---|---|---|---|
+| YOLOv8m | 4.804 | 300 | Agresif | %88,8 |
+| **YOLOv8m** | **4.804** | **100** | **Orta** | **%92,0** |
+| YOLO11m | 2.051 | 300 | Agresif | %87,9 |
+
+*Precision (%97,3) Recall'dan (%90,7) yüksek — bu bizim için İYİ:* sistem
+gördüğünü doğru adlandırıyor, emin olmadığını atlıyor. Alerjen uyarısında
+yanlış ad vermektense 'personele danışın' demek güvenlidir.
+
+Eklenecek: karışıklık matrisi (pilav↔bulgur), eşik tarama eğrisi, örnek görsel
+çıktılar (başarılı + başarısız). → EVREN 'Metrikleri Gör' ekranından."
 
 ### Slayt 11 — Mobil mimari
 "Flutter + laptopta FastAPI. *Neden sunucu tarafı?* Cihazda TFLite'ta kutu
@@ -375,9 +453,12 @@ TFLite, genişletilmiş bilgilendirme katmanı, daha çok sınıf. Ne öğrendik
 
 ## 12. YENİ SOHBETE NOT
 Devam ederken: bu dosyayı + `ILERLEME.md` + `MODEL_SKORLARI.md`'yi oku.
-23/23 test geçiyor (6 Ara). Eğitim BİTTİ: `modeller/` klasöründe 4 ağırlık var,
-sunucu bunları tarıyor ve `python model_sec.py <ad>` ile aktif model
-değiştiriliyor (mobil uygulama değişmez). Kalan kritik yol: 4 modeli mobilden
-tek tek dene → birini seç → `model_sec.py <kazanan> --kalici` → rapora yaz.
+23/23 Python + 8/8 Flutter testi geçiyor (6 Ara). Eğitim BİTTİ: `modeller/`
+klasöründe 4 ağırlık var, sunucu bunları tarıyor ve `python model_sec.py <ad>`
+ile aktif model değiştiriliyor (mobil uygulama değişmez). Kalan kritik yol:
+4 modeli mobilden tek tek dene → birini seç → `model_sec.py <kazanan> --kalici`
+→ eşik taraması → Flutter cihaz provası → rapora yaz → PDF.
 Eksik bilgi: ham ve arttırılmış veri setlerinin SAYILARI (rapor §4).
+DİKKAT: sınıf sırası ağırlık dosyasından okunur (EVREN alfabetik sıralıyor),
+`siniflar.txt`'den DEĞİL — bu kurala dokunma, yanlış alerjen uyarısı üretir.
 ```

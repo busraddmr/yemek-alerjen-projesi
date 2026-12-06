@@ -5,14 +5,19 @@ __pycache__/
 .venv/
 venv/
 
-# Model ağırlığı (büyük dosya — Drive/EVREN'de tutulur)
-best.pt
+# Model ağırlığı
+# best.pt artık repoda tutuluyor (45MB, EVREN yolo8_m_v2 mAP50:%92)
 *.pt
+!best.pt
 
 # Test çıktıları (geçici, silinebilir)
 test_veri/
 test_labels/
-rapor/
+# Not: 'rapor/' yerine 'rapor/*' — git, hariç tutulmuş bir KLASÖRÜN içindeki
+# dosyayı geri alamaz; klasörün kendisi hariç tutulmamalı.
+rapor/*
+# Rapor/sunum görselleri repoda tutulur (Esma'nın raporda kullanacağı figürler)
+!rapor/gorseller/
 ornek_tahminler.csv
 esik_tarama_sonuc.csv
 

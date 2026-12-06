@@ -1,7 +1,16 @@
 # -*- coding: utf-8 -*-
-"""Sunucu uç noktaları + durum mantığı testleri (sahte model ile)."""
+"""Sunucu uç noktaları + durum mantığı testleri.
+
+Bu testler EŞİK MANTIĞINI sınar (tanindi/kararsiz/kategori_belirsiz/taninamadi),
+modelin tanıma başarısını değil. Bu yüzden `modeller/` klasöründe gerçek
+ağırlıklar dursa bile bilerek SAHTE modelle koşarlar: sabit tespitlerle 4 durumun
+hepsi deterministik üretilir. Sabitleme `conftest.py`'de `YEMEK_MODEL=sahte`
+ortam değişkeniyle yapılır (ModelDeposu bunu her şeyin önüne alır).
+Gerçek modelin doğruluğu EVREN metrikleriyle ölçülür.
+"""
 import pytest
 from fastapi.testclient import TestClient
+
 from sunucu.main import app
 
 istemci = TestClient(app)

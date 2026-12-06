@@ -67,11 +67,17 @@
     ~%10'u kaçıyor. Alerjende kaçan yemek = verilmeyen uyarı, bu yüzden model
     seçiminde recall'a ağırlık verdik.
 
-11. **Mobil mimari** — Flutter + laptop FastAPI; *neden sunucu tarafı* (mobilde
-    TFLite elle NMS riskli, 10 günde biter); hotspot ile internetsiz demo.
+11. **Mobil mimari + arayüz** — Flutter + laptop FastAPI; *neden sunucu
+    tarafı* (mobilde TFLite elle NMS riskli); hotspot ile internetsiz demo.
+    Ekran görüntüleri hazır: `rapor/gorseller/uygulama_2_sonuc_ust.png`
+    (fotoğrafta numaralı yemek adları + kırmızı alerjen özeti) ve
+    `uygulama_3_sonuc_alt.png` (tanınmayan yemek → "personele danışın").
+    *Neden tanınmayan yemekte susuyoruz?* → yanlış alerjen vermek, hiç
+    vermemekten tehlikeli.
 
 12. **DEMO** — canlı: yemekhanede çekilmiş **yeni** tepsi fotoğrafı (md.4).
-    Yedek: önceden çekilmiş video + birkaç hazır fotoğraf (internet/ışık riskine karşı).
+    Yedek: uygulamadaki **"Örnek tepsiyle dene"** (gerçek sunucuya gider) +
+    birkaç hazır fotoğraf. Bezelyeli tepsiden kaçın (rapor §6.2e).
 
 13. **Sonuç & Gelecek** — güçlü/zayıf yönler, ne öğrendik, cihaz-üstü TFLite,
     daha fazla sınıf/veri.
@@ -79,10 +85,18 @@
 14. **Teşekkür / Sorular** — herkes en az bir bölümü anlatmış olsun.
 
 ## Demo kontrol listesi (önceden prova!)
+
+> **Ayrıntılı adım adım rehber: `MOBIL_DEMO.md`** — kurulum, IP tablosu,
+> sorun giderme ve kontrol listesi orada.
+
 - [ ] Laptop + telefon hotspot bağlantısı çalışıyor
-- [ ] `api.dart`'taki IP güncel (ipconfig)
+- [ ] Uygulamadaki ⚙ ayarlardan IP girildi, "Kaydet ve dene" başarılı
+      (IP için `ipconfig`; APK'yı yeniden derlemeye gerek YOK)
 - [ ] Sunucu `--host 0.0.0.0` ile açık, **seçilen model aktif**
       (`python model_sec.py` ile kontrol et; `/saglik` → `gercek_model: true`)
 - [ ] Seçim kalıcı: `python model_sec.py <kazanan> --kalici`
-- [ ] Yedek video + 2-3 hazır fotoğraf hazır
+- [ ] Model ısıtıldı (ilk istek yavaş, sonrası ~1,6 sn)
+- [ ] Yedek video + 2-3 hazır fotoğraf galeride hazır
+- [ ] Tepsi tek başına çerçeveleniyor (komşu tepsiyi de tespit ediyor)
+- [ ] Bezelyeli tepsi riskli — kullanılacaksa önce test edildi (§6.2e)
 - [ ] Her üye hangi slaytı anlatacağını biliyor
